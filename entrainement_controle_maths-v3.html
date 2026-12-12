@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maths &mdash; Entra&icirc;nement Contr&ocirc;le Commun</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #f3f4f6;
+      color: #1f2937;
+      margin: 0;
+      padding: 20px 14px 60px;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 24px 28px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+    .subtitle {
+      margin: 4px 0 18px;
+      color: #6b7280;
+      font-size: 0.95rem;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid #e5e7eb;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: #f3f4f6;
+      color: #374151;
+      border: none;
+      border-radius: 8px 8px 0 0;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    .card {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      background: #fafafa;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    .sub-block {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: #ffffff;
+      margin-bottom: 10px;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    .wrong {
+      border-color: #dc2626 !important;
+      background: #fef2f2 !important;
+    }
+    .correct-mark {
+      border-color: #16a34a !important;
+      background: #f0fdf4 !important;
+    }
+    .q-title {
+      font-weight: 700;
+      margin-bottom: 10px;
+      font-size: 1.03rem;
+      color: #111827;
+    }
+    .enonce {
+      margin-bottom: 10px;
+      line-height: 1.55;
+    }
+    .math-expr {
+      font-family: "Courier New", Courier, monospace;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin: 6px 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .input-row label {
+      font-weight: 600;
+    }
+    input[type="text"], select {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    input[type="text"].short {
+      width: 110px;
+      text-align: center;
+    }
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 4px;
+    }
+    .options label:hover {
+      background: rgba(0, 0, 0, 0.04);
+    }
+    .q-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .status {
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-height: 1.1em;
+    }
+    .status.err { color: #b91c1c; }
+    .status.ok { color: #15803d; }
+
+    .corr-btn {
+      background: #f59e0b;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .corr-btn:hover {
+      background: #d97706;
+    }
+    .corr-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: #1f2937;
+    }
+    .corr-box.visible {
+      display: block;
+    }
+    .corr-box strong.corr-head {
+      color: #b45309;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .svg-box {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 10px 0;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid #e5e7eb;
+    }
+    button.primary {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary:hover { background: #1d4ed8; }
+    button.new-ex {
+      background: #059669;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 18px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.new-ex:hover { background: #047857; }
+    button.secondary {
+      background: #e5e7eb;
+      color: #1f2937;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary:hover { background: #d1d5db; }
+    #summary {
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    /* Modale de confirmation triple */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 12px;
+      max-width: 420px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+    .modal-step-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #b45309;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .modal-question {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #111827;
+      margin: 8px 0 20px;
+    }
+    .modal-btns {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+    }
+    .modal-btn-yes {
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-btn-yes:hover { background: #b91c1c; }
+    .modal-btn-no {
+      background: #e5e7eb;
+      color: #1f2937;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-btn-no:hover { background: #d1d5db; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-top">
+      <h1>Entra&icirc;nement Contr&ocirc;le de Math&eacute;matiques</h1>
+      <button type="button" class="new-ex" id="newExBtn">&#x21bb; Nouvel exercice (nouvelles valeurs)</button>
+    </div>
+    <p class="subtitle">5 exercices interactifs &bull; Validation &agrave; la question pr&egrave;s &bull; Correction d&eacute;taill&eacute;e sur demande</p>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="tab-calc">Partie 1 : Calcul (Ex 1, 2, 3)</button>
+      <button type="button" class="tab-btn" data-tab="tab-geom">Partie 2 : G&eacute;om&eacute;trie (Ex 4, 5)</button>
+    </div>
+
+    <!-- PARTIE 1 : CALCUL -->
+    <div id="tab-calc" class="tab-panel active">
+      <!-- EX 1 -->
+      <div class="card" id="card-ex1">
+        <div class="q-title">Exercice 1 &mdash; Calculer avec des nombres relatifs (sommes et diff&eacute;rences)</div>
+        <div class="enonce">Calcule les trois expressions suivantes (utilise la virgule ou le point pour les d&eacute;cimaux, ex. <code>-3,5</code>) :</div>
+
+        <div class="sub-block" id="block-ex1-a">
+          <div class="math-expr" id="ex1-expr-a"></div>
+          <div class="input-row"><label for="ex1-a">A =</label><input type="text" class="short" id="ex1-a" /></div>
+          <div class="q-footer">
+            <div class="status" id="st-ex1-a"></div>
+            <button type="button" class="corr-btn" data-corr="corr-ex1-a">Voir la correction</button>
+          </div>
+          <div class="corr-box" id="corr-ex1-a"></div>
+        </div>
+
+        <div class="sub-block" id="block-ex1-b">
+          <div class="math-expr" id="ex1-expr-b"></div>
+          <div class="input-row"><label for="ex1-b">B =</label><input type="text" class="short" id="ex1-b" /></div>
+          <div class="q-footer">
+            <div class="status" id="st-ex1-b"></div>
+            <button type="button" class="corr-btn" data-corr="corr-ex1-b">Voir la correction</button>
+          </div>
+          <div class="corr-box" id="corr-ex1-b"></div>
+        </div>
+
+        <div class="sub-block" id="block-ex1-c">
+          <div class="math-expr" id="ex1-expr-c"></div>
+          <div class="input-row"><label for="ex1-c">C =</label><input type="text" class="short" id="ex1-c" /></div>
+          <div class="q-footer">
+            <div class="status" id="st-ex1-c"></div>
+            <button type="button" class="corr-btn" data-corr="corr-ex1-c">Voir la correction</button>
+          </div>
+          <div class="corr-box" id="corr-ex1-c"></div>
+        </div>
+
+        <div class="status" id="status-ex1"></div>
+      </div>
+
+      <!-- EX 2 -->
+      <div class="card" id="card-ex2">
+        <div class="q-title">Exercice 2 &mdash; Lien entre langage naturel et langage alg&eacute;brique</div>
+
+        <div class="sub-block" id="block-ex2-1">
+          <div class="enonce" id="ex2-q1-text"></div>
+          <div class="options" id="ex2-q1-opts"></div>
+          <div class="q-footer">
+            <div class="status" id="st-ex2-1"></div>
+            <button type="button" class="corr-btn" data-corr="corr-ex2-1">Voir la correction</button>
+          </div>
+          <div class="corr-box" id="corr-ex2-1"></div>
+        </div>
+
+        <div class="sub-block" id="block-ex2-2">
+          <div class="enonce" id="ex2-q2-text"></div>
+          <div class="options" id="ex2-q2-opts"></div>
+          <div class="q-footer">
+            <div class="status" id="st-ex2-2"></div>
+            <button type="button" class="corr-btn" data-corr="corr-ex2-2">Voir la correction</button>
+          </div>
+          <div class="corr-box" id="corr-ex2-2"></div>
+        </div>
+
+        <div class="status" id="status-ex2"></div>
+      </div>
+
+      <!-- EX 3 -->
+      <div class="card" id="card-ex3">
+        <div class="q-title">Exercice 3 &mdash; Probl&egrave;me et expression num&eacute;rique (la confiture)</div>
+        <div class="enonce" id="ex3-story"></div>
+
+        <div class="sub-block" id="block-ex3-1">
+          <div class="enonce"><strong>1/</strong> Choisis l'expression num&eacute;rique qui permet de calculer la quantit&eacute; de sucre &eacute;conomis&eacute;e (en kg) en reprenant uniquement les nombres de l'&eacute;nonc&eacute; :</div>
+          <div class="options" id="ex3-q1-opts"></div>
+          <div class="q-footer">
+            <div class="status" id="st-ex3-1"></div>
+            <button type="button" class="corr-btn" data-corr="corr-ex3-1">Voir la correction</button>
+          </div>
+          <div class="corr-box" id="corr-ex3-1"></div>
+        </div>
+
+        <div class="sub-block" id="block-ex3-2">
+          <div class="enonce"><strong>2/</strong> Calcule ensuite cette quantit&eacute; de sucre &eacute;conomis&eacute;e (en kg) :</div>
+          <div class="input-row"><label for="ex3-q2">Quantit&eacute; &eacute;conomis&eacute;e (kg) =</label><input type="text" class="short" id="ex3-q2" /></div>
+          <div class="q-footer">
+            <div class="status" id="st-ex3-2"></div>
+            <button type="button" class="corr-btn" data-corr="corr-ex3-2">Voir la correction</button>
+          </div>
+          <div class="corr-box" id="corr-ex3-2"></div>
+        </div>
+
+        <div class="status" id="status-ex3"></div>
+      </div>
+    </div>
+
+    <!-- PARTIE 2 : GEOMETRIE -->
+    <div id="tab-geom" class="tab-panel">
+      <!-- EX 4 -->
+      <div class="card" id="card-ex4">
+        <div class="q-title">Exercice 4 &mdash; Rep&egrave;re orthogonal et milieu d'un segment</div>
+        <div class="enonce" id="ex4-enonce"></div>
+        <div class="svg-box" id="ex4-svg"></div>
+
+        <div class="sub-block" id="block-ex4-3e">
+          <div class="input-row">
+            <label><strong>3a/</strong> Coordonn&eacute;es de E (milieu de [AC]) :</label>
+            <span>E (</span>
+            <input type="text" class="short" style="width:65px" id="ex4-ex" placeholder="x" />
+            <span>;</span>
+            <input type="text" class="short" style="width:65px" id="ex4-ey" placeholder="y" />
+            <span>)</span>
+          </div>
+          <div class="q-footer">
+            <div class="status" id="st-ex4-3e"></div>
+            <button type="button" class="corr-btn" data-corr="corr-ex4-3e">Voir la correction</button>
+          </div>
+          <div class="corr-box" id="corr-ex4-3e"></div>
+        </div>
+
+        <div class="sub-block" id="block-ex4-3f">
+          <div class="input-row">
+            <label><strong>3b/</strong> Coordonn&eacute;es de F (milieu de [BC]) :</label>
+            <span>F (</span>
+            <input type="text" class="short" style="width:65px" id="ex4-fx" placeholder="x" />
+            <span>;</span>
+            <input type="text" class="short" style="width:65px" id="ex4-fy" placeholder="y" />
+            <span>)</span>
+          </div>
+          <div class="q-footer">
+            <div class="status" id="st-ex4-3f"></div>
+            <button type="button" class="corr-btn" data-corr="corr-ex4-3f">Voir la correction</button>
+          </div>
+          <div class="corr-box" id="corr-ex4-3f"></div>
+        </div>
+
+        <div class="sub-block" id="block-ex4-4">
+          <div class="enonce"><strong>4/</strong> Quelles sont les particularit&eacute;s d'un point situ&eacute; dans le quart en haut &agrave; gauche du rep&egrave;re ?</div>
+          <div class="input-row">
+            <select id="ex4-q4">
+              <option value="">-- Choisir --</option>
+              <option value="pos_pos">Abscisse positive et ordonn&eacute;e positive</option>
+              <option value="neg_pos">Abscisse n&eacute;gative et ordonn&eacute;e positive</option>
+              <option value="neg_neg">Abscisse n&eacute;gative et ordonn&eacute;e n&eacute;gative</option>
+              <option value="pos_neg">Abscisse positive et ordonn&eacute;e n&eacute;gative</option>
+            </select>
+          </div>
+          <div class="q-footer">
+            <div class="status" id="st-ex4-4"></div>
+            <button type="button" class="corr-btn" data-corr="corr-ex4-4">Voir la correction</button>
+          </div>
+          <div class="corr-box" id="corr-ex4-4"></div>
+        </div>
+
+        <div class="sub-block" id="block-ex4-5">
+          <div class="enonce"><strong>5/</strong> Dans quelle partie du rep&egrave;re se situent les points dont l'ordonn&eacute;e est positive ?</div>
+          <div class="input-row">
+            <select id="ex4-q5">
+              <option value="">-- Choisir --</option>
+              <option value="haut">Dans la partie situ&eacute;e au-dessus de l'axe des abscisses (en haut)</option>
+              <option value="bas">Dans la partie situ&eacute;e en dessous de l'axe des abscisses (en bas)</option>
+              <option value="droite">Uniquement &agrave; droite de l'axe des ordonn&eacute;es</option>
+            </select>
+          </div>
+          <div class="q-footer">
+            <div class="status" id="st-ex4-5"></div>
+            <button type="button" class="corr-btn" data-corr="corr-ex4-5">Voir la correction</button>
+          </div>
+          <div class="corr-box" id="corr-ex4-5"></div>
+        </div>
+
+        <div class="status" id="status-ex4"></div>
+      </div>
+
+      <!-- EX 5 -->
+      <div class="card" id="card-ex5">
+        <div class="q-title">Exercice 5 &mdash; Sym&eacute;trie centrale et raisonnement logique</div>
+        <div class="enonce" id="ex5-enonce"></div>
+        <div class="svg-box">
+          <svg width="340" height="220" viewBox="0 0 340 220">
+            <polygon points="80,50 260,50 170,140" fill="none" stroke="#1f2937" stroke-width="2" />
+            <polyline points="160,130 170,120 180,130" fill="none" stroke="#1f2937" stroke-width="1.5" />
+            <line x1="170" y1="20" x2="170" y2="205" stroke="#6b7280" stroke-width="1.3" stroke-dasharray="5,4" />
+            <rect x="170" y="50" width="9" height="9" fill="none" stroke="#6b7280" stroke-width="1.2" />
+            <circle cx="170" cy="115" r="3.5" fill="#dc2626" />
+            <polygon points="260,180 80,180 170,90" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="4,3" />
+            <text x="65" y="46" font-weight="bold" font-size="14">M</text>
+            <text x="266" y="46" font-weight="bold" font-size="14">P</text>
+            <text x="165" y="157" font-weight="bold" font-size="14">N</text>
+            <text x="175" y="45" font-size="13" fill="#4b5563">H</text>
+            <text x="176" y="119" font-weight="bold" font-size="13" fill="#dc2626">O</text>
+            <text x="265" y="186" font-weight="bold" font-size="14" fill="#2563eb">M'</text>
+            <text x="60" y="186" font-weight="bold" font-size="14" fill="#2563eb">P'</text>
+            <text x="152" y="86" font-weight="bold" font-size="14" fill="#2563eb">N'</text>
+          </svg>
+        </div>
+
+        <div class="sub-block" id="block-ex5-2">
+          <div class="enonce"><strong>2/</strong> Quelle est la longueur du segment [N'M'] (en cm) et pourquoi ?</div>
+          <div class="input-row">
+            <label for="ex5-len">N'M' (cm) =</label>
+            <input type="text" class="short" id="ex5-len" />
+            <select id="ex5-just1">
+              <option value="">-- Choisir la justification --</option>
+              <option value="sym_longueur">Car la sym&eacute;trie centrale conserve les longueurs (M'N' est le sym&eacute;trique de MN).</option>
+              <option value="milieu">Car O est le milieu de [MP].</option>
+              <option value="perp">Car deux droites perpendiculaires ont la m&ecirc;me longueur.</option>
+            </select>
+          </div>
+          <div class="q-footer">
+            <div class="status" id="st-ex5-2"></div>
+            <button type="button" class="corr-btn" data-corr="corr-ex5-2">Voir la correction</button>
+          </div>
+          <div class="corr-box" id="corr-ex5-2"></div>
+        </div>
+
+        <div class="sub-block" id="block-ex5-3">
+          <div class="enonce"><strong>3/</strong> Pourquoi les droites (MP) et (M'P') sont-elles parall&egrave;les ?</div>
+          <div class="input-row">
+            <select id="ex5-just2">
+              <option value="">-- Choisir la propri&eacute;t&eacute; --</option>
+              <option value="sym_para">Car le sym&eacute;trique d'une droite par une sym&eacute;trie centrale est une droite parall&egrave;le.</option>
+              <option value="isocele">Car le triangle MNP est isoc&egrave;le en N.</option>
+              <option value="rayon">Car elles ont le m&ecirc;me rayon.</option>
+            </select>
+          </div>
+          <div class="q-footer">
+            <div class="status" id="st-ex5-3"></div>
+            <button type="button" class="corr-btn" data-corr="corr-ex5-3">Voir la correction</button>
+          </div>
+          <div class="corr-box" id="corr-ex5-3"></div>
+        </div>
+
+        <div class="sub-block" id="block-ex5-4">
+          <div class="enonce"><strong>4/</strong> Combien d'axes de sym&eacute;trie poss&egrave;de la figure compl&egrave;te (MNP et M'N'P') ?</div>
+          <div class="input-row">
+            <select id="ex5-axes">
+              <option value="">-- Choisir --</option>
+              <option value="0">0 axe de sym&eacute;trie</option>
+              <option value="1">1 seul axe de sym&eacute;trie : la droite (NH)</option>
+              <option value="4">4 axes de sym&eacute;trie</option>
+            </select>
+          </div>
+          <div class="q-footer">
+            <div class="status" id="st-ex5-4"></div>
+            <button type="button" class="corr-btn" data-corr="corr-ex5-4">Voir la correction</button>
+          </div>
+          <div class="corr-box" id="corr-ex5-4"></div>
+        </div>
+
+        <div class="status" id="status-ex5"></div>
+      </div>
+    </div>
+
+    <!-- VALIDATION GLOBALE -->
+    <div class="actions">
+      <button type="button" class="primary" id="validateAllBtn">Tout valider</button>
+      <button type="button" class="secondary" id="resetBtn">Effacer mes r&eacute;ponses</button>
+      <div id="summary"></div>
+    </div>
+  </div>
+
+  <!-- MODALE TRIPLE CONFIRMATION -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-box">
+      <div class="modal-step-badge" id="modalBadge">Confirmation 1 / 3</div>
+      <div class="modal-question" id="modalQuestion">Es-tu s&ucirc;re de voir la correction ?</div>
+      <div class="modal-btns">
+        <button type="button" class="modal-btn-yes" id="modalYes">Oui</button>
+        <button type="button" class="modal-btn-no" id="modalNo">Non</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Navigation par onglets
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Gestion du triple message de confirmation
+    const confirmSteps = [
+      "Es-tu sûre de voir la correction ?",
+      "Vraiment sûre ?",
+      "C'est ton dernier mot ?"
+    ];
+    let pendingCorrBoxId = null;
+    let currentConfirmStep = 0;
+
+    const modal = document.getElementById("confirmModal");
+    const modalBadge = document.getElementById("modalBadge");
+    const modalQuestion = document.getElementById("modalQuestion");
+
+    function openConfirmFlow(corrBoxId) {
+      const box = document.getElementById(corrBoxId);
+      if (box.classList.contains("visible")) {
+        box.classList.remove("visible");
+        return;
+      }
+      pendingCorrBoxId = corrBoxId;
+      currentConfirmStep = 0;
+      updateModalUI();
+      modal.classList.add("open");
+    }
+
+    function updateModalUI() {
+      modalBadge.textContent = `Confirmation ${currentConfirmStep + 1} / 3`;
+      modalQuestion.textContent = confirmSteps[currentConfirmStep];
+    }
+
+    document.getElementById("modalYes").addEventListener("click", () => {
+      currentConfirmStep++;
+      if (currentConfirmStep < confirmSteps.length) {
+        updateModalUI();
+      } else {
+        modal.classList.remove("open");
+        if (pendingCorrBoxId) {
+          document.getElementById(pendingCorrBoxId).classList.add("visible");
+          pendingCorrBoxId = null;
+        }
+      }
+    });
+
+    document.getElementById("modalNo").addEventListener("click", () => {
+      modal.classList.remove("open");
+      pendingCorrBoxId = null;
+      currentConfirmStep = 0;
+    });
+
+    document.querySelectorAll(".corr-btn").forEach(btn => {
+      btn.addEventListener("click", () => openConfirmFlow(btn.dataset.corr));
+    });
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffleOptions(optionsArr, correctIndex) {
+      const tagged = optionsArr.map((text, idx) => ({ text, isCorrect: idx === correctIndex }));
+      for (let i = tagged.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
+      }
+      return {
+        options: tagged.map(t => t.text),
+        answer: tagged.findIndex(t => t.isCorrect)
+      };
+    }
+
+    function fmtFr(num) {
+      return String(Math.round(num * 100) / 100).replace(".", ",");
+    }
+
+    function parseNum(str) {
+      if (!str || !str.trim()) return NaN;
+      return Number(str.trim().replace(/\s+/g, "").replace(",", "."));
+    }
+
+    function approxEqual(a, b) {
+      return !isNaN(a) && Math.abs(a - b) < 1e-6;
+    }
+
+    let state = {};
+
+    function buildDynamicEx2() {
+      const letter = pick(["a", "n", "x", "y", "k"]);
+      const k1 = randInt(2, 6);
+      const k2 = randInt(3, 15);
+      const op1 = pick([
+        {
+          q1: `1/ Soit <em>${letter}</em> un nombre, exprimer en une seule expression : <strong>la moiti&eacute; de la diff&eacute;rence entre ${k1} fois <em>${letter}</em> et ${k2}</strong>.`,
+          opts: [`(${k1}${letter} - ${k2}) / 2`, `${k1}${letter} - ${k2} / 2`, `2 &times; (${k1}${letter} - ${k2})`, `(${letter} + ${k1} - ${k2}) / 2`],
+          ans: 0,
+          corr: `<strong>R&eacute;ponse : (${k1}${letter} - ${k2}) / 2</strong><br>1. « ${k1} fois ${letter} » s'&eacute;crit <code>${k1}${letter}</code>.<br>2. La diff&eacute;rence avec ${k2} s'&eacute;crit <code>${k1}${letter} - ${k2}</code>.<br>3. Prendre la moiti&eacute; revient &agrave; tout diviser par 2 (avec des parenth&egrave;ses) : <code>(${k1}${letter} - ${k2}) / 2</code>.`
+        },
+        {
+          q1: `1/ Soit <em>${letter}</em> un nombre, exprimer en une seule expression : <strong>le produit de ${k1} par la somme de <em>${letter}</em> et de ${k2}</strong>.`,
+          opts: [`${k1} &times; (${letter} + ${k2})`, `${k1}${letter} + ${k2}`, `(${letter} + ${k2}) / ${k1}`, `${k1} + ${letter} &times; ${k2}`],
+          ans: 0,
+          corr: `<strong>R&eacute;ponse : ${k1} &times; (${letter} + ${k2})</strong><br>1. La somme de ${letter} et de ${k2} s'&eacute;crit <code>${letter} + ${k2}</code>.<br>2. Comme la multiplication est prioritaire, il faut mettre des parenth&egrave;ses pour multiplier toute la somme par ${k1} : <code>${k1} &times; (${letter} + ${k2})</code>.`
+        },
+        {
+          q1: `1/ Soit <em>${letter}</em> un nombre, exprimer en une seule expression : <strong>la somme du triple de <em>${letter}</em> et du double de ${k2}</strong>.`,
+          opts: [`3${letter} + 2 &times; ${k2}`, `3 &times; (${letter} + 2 &times; ${k2})`, `2 &times; (3${letter} + ${k2})`, `(3${letter} + ${k2}) / 2`],
+          ans: 0,
+          corr: `<strong>R&eacute;ponse : 3${letter} + 2 &times; ${k2}</strong><br>1. Le triple de ${letter} est <code>3${letter}</code>.<br>2. Le double de ${k2} est <code>2 &times; ${k2}</code>.<br>3. On additionne les deux termes : <code>3${letter} + 2 &times; ${k2}</code>.`
+        },
+        {
+          q1: `1/ Soit <em>${letter}</em> un nombre, exprimer en une seule expression : <strong>le tiers de la somme de ${k1}<em>${letter}</em> et de ${k2}</strong>.`,
+          opts: [`(${k1}${letter} + ${k2}) / 3`, `${k1}${letter} + ${k2} / 3`, `3 &times; (${k1}${letter} + ${k2})`, `(${k1}${letter} - ${k2}) / 3`],
+          ans: 0,
+          corr: `<strong>R&eacute;ponse : (${k1}${letter} + ${k2}) / 3</strong><br>1. La somme de ${k1}${letter} et de ${k2} est <code>${k1}${letter} + ${k2}</code>.<br>2. Prendre le tiers consiste &agrave; diviser toute cette somme par 3 : <code>(${k1}${letter} + ${k2}) / 3</code>.`
+        }
+      ]);
+
+      const m1 = randInt(12, 45);
+      const m2 = randInt(2, 6);
+      const m3 = randInt(11, 49);
+      const var2 = pick(["x", "a", "t", "n"]);
+      const op2 = pick([
+        {
+          q2: `2/ &Eacute;crire en langage naturel (en fran&ccedil;ais) l'expression : <strong>D = ${m1} &times; (${m2}${var2} + ${m3})</strong>`,
+          opts: [
+            `Le produit de ${m1} par la somme de ${m2}${var2} et de ${m3}`,
+            `La somme de ${m1} et de ${m2}${var2} multipli&eacute;e par ${m3}`,
+            `Le quotient de ${m1} par la diff&eacute;rence de ${m2}${var2} et ${m3}`,
+            `La diff&eacute;rence entre ${m1} &times; ${m2}${var2} et ${m3}`
+          ],
+          ans: 0,
+          corr: `<strong>R&eacute;ponse : Le produit de ${m1} par la somme de ${m2}${var2} et de ${m3}</strong><br>La derni&egrave;re op&eacute;ration effectu&eacute;e (en dehors des parenth&egrave;ses) est une multiplication (&times;) : c'est donc un <strong>produit</strong>. Le deuxi&egrave;me facteur entre parenth&egrave;ses est une addition (+) : c'est une <strong>somme</strong>.`
+        },
+        {
+          q2: `2/ &Eacute;crire en langage naturel (en fran&ccedil;ais) l'expression : <strong>D = (${m2}${var2} - ${m3}) / 2</strong>`,
+          opts: [
+            `La moiti&eacute; de la diff&eacute;rence entre ${m2}${var2} et ${m3}`,
+            `La diff&eacute;rence entre la moiti&eacute; de ${m2}${var2} et ${m3}`,
+            `Le double de la somme de ${m2}${var2} et ${m3}`,
+            `Le produit de ${m2}${var2} par ${m3} divis&eacute; par 2`
+          ],
+          ans: 0,
+          corr: `<strong>R&eacute;ponse : La moiti&eacute; de la diff&eacute;rence entre ${m2}${var2} et ${m3}</strong><br>La derni&egrave;re op&eacute;ration est une division par 2 (la moiti&eacute;), appliqu&eacute;e &agrave; la soustraction entre parenth&egrave;ses (la diff&eacute;rence).`
+        },
+        {
+          q2: `2/ &Eacute;crire en langage naturel (en fran&ccedil;ais) l'expression : <strong>D = ${m1} + ${m2} &times; ${var2}</strong>`,
+          opts: [
+            `La somme de ${m1} et du produit de ${m2} par ${var2}`,
+            `Le produit de la somme de ${m1} et ${m2} par ${var2}`,
+            `La diff&eacute;rence entre ${m1} et ${m2}${var2}`,
+            `Le quotient de ${m1} par ${m2}${var2}`
+          ],
+          ans: 0,
+          corr: `<strong>R&eacute;ponse : La somme de ${m1} et du produit de ${m2} par ${var2}</strong><br>La multiplication est prioritaire : on calcule d'abord le produit <code>${m2} &times; ${var2}</code>, puis on fait la <strong>somme</strong> avec ${m1}.`
+        }
+      ]);
+
+      const s1 = shuffleOptions(op1.opts, op1.ans);
+      const s2 = shuffleOptions(op2.opts, op2.ans);
+
+      return {
+        q1: op1.q1,
+        opts1: s1.options,
+        ans1: s1.answer,
+        corr1: op1.corr,
+        q2: op2.q2,
+        opts2: s2.options,
+        ans2: s2.answer,
+        corr2: op2.corr
+      };
+    }
+
+    function generateExercises(isInitial) {
+      // --- EX 1 : Relatifs ---
+      let ansA, ansB, ansC;
+
+      if (isInitial) {
+        ansA = -3;
+        ansB = -24;
+        ansC = -3;
+
+        document.getElementById("ex1-expr-a").textContent = "A = 5,48 - 7,8 + 2,3 + 1,52 - 4,5";
+        document.getElementById("ex1-expr-b").textContent = "B = (-18) + (+10) - (-2) - (+3) + (-15)";
+        document.getElementById("ex1-expr-c").textContent = "C = -13 - 8 - (-8 + 4) + (5 - 7) + 16";
+
+        document.getElementById("corr-ex1-a").innerHTML =
+          `<strong class="corr-head">Correction d&eacute;taill&eacute;e :</strong>
+          On regroupe astucieusement les nombres positifs et les nombres n&eacute;gatifs :<br>
+          A = (5,48 + 1,52 + 2,3) - (7,8 + 4,5)<br>
+          A = (7 + 2,3) - 12,3<br>
+          A = 9,3 - 12,3 = <strong>-3</strong>`;
+
+        document.getElementById("corr-ex1-b").innerHTML =
+          `<strong class="corr-head">Correction d&eacute;taill&eacute;e :</strong>
+          Soustraire un nombre revient &agrave; ajouter son oppos&eacute; (ex. <code>- (-2) = + 2</code> et <code>- (+3) = - 3</code>) :<br>
+          B = -18 + 10 + 2 - 3 - 15<br>
+          B = (10 + 2) - (18 + 3 + 15)<br>
+          B = 12 - 36 = <strong>-24</strong>`;
+
+        document.getElementById("corr-ex1-c").innerHTML =
+          `<strong class="corr-head">Correction d&eacute;taill&eacute;e :</strong>
+          On commence par calculer l'int&eacute;rieur des parenth&egrave;ses :<br>
+          &bull; <code>-8 + 4 = -4</code> et <code>5 - 7 = -2</code><br>
+          C = -13 - 8 - (-4) + (-2) + 16<br>
+          C = -13 - 8 + 4 - 2 + 16<br>
+          C = (4 + 16) - (13 + 8 + 2) = 20 - 23 = <strong>-3</strong>`;
+      } else {
+        const base1 = randInt(2, 8);
+        const dec1 = pick([0.25, 0.35, 0.45, 0.65, 0.75]);
+        const a1 = base1 + dec1;
+        const a4 = randInt(1, 5) + (1 - dec1);
+        const a2 = -(randInt(4, 12) + 0.5);
+        const a3 = randInt(1, 7) + 0.5;
+        const a5 = -randInt(2, 9);
+        ansA = Math.round((a1 + a2 + a3 + a4 + a5) * 100) / 100;
+
+        const fmtSign = n => (n >= 0 ? `+ ${fmtFr(n)}` : `- ${fmtFr(Math.abs(n))}`);
+        document.getElementById("ex1-expr-a").textContent =
+          `A = ${fmtFr(a1)} ${fmtSign(a2)} ${fmtSign(a3)} ${fmtSign(a4)} ${fmtSign(a5)}`;
+
+        const posSum = Math.round((a1 + a4 + a3) * 100) / 100;
+        const negSum = Math.round((Math.abs(a2) + Math.abs(a5)) * 100) / 100;
+        document.getElementById("corr-ex1-a").innerHTML =
+          `<strong class="corr-head">Correction d&eacute;taill&eacute;e :</strong>
+          On regroupe les positifs ensemble et les n&eacute;gatifs ensemble :<br>
+          A = (${fmtFr(a1)} + ${fmtFr(a4)} + ${fmtFr(a3)}) - (${fmtFr(Math.abs(a2))} + ${fmtFr(Math.abs(a5))})<br>
+          A = ${fmtFr(posSum)} - ${fmtFr(negSum)} = <strong>${fmtFr(ansA)}</strong>`;
+
+        const b1 = -randInt(10, 25);
+        const b2 = randInt(5, 18);
+        const b3 = -randInt(2, 12);
+        const b4 = randInt(2, 12);
+        const b5 = -randInt(5, 20);
+        ansB = b1 + b2 - b3 - b4 + b5;
+        const pSign = n => (n >= 0 ? `(+${n})` : `(${n})`);
+        document.getElementById("ex1-expr-b").textContent =
+          `B = ${pSign(b1)} + ${pSign(b2)} - ${pSign(b3)} - ${pSign(b4)} + ${pSign(b5)}`;
+
+        const bPos = b2 + Math.abs(b3);
+        const bNeg = Math.abs(b1) + b4 + Math.abs(b5);
+        document.getElementById("corr-ex1-b").innerHTML =
+          `<strong class="corr-head">Correction d&eacute;taill&eacute;e :</strong>
+          On simplifie les signes (<code>- (${b3}) = + ${Math.abs(b3)}</code> et <code>- (+${b4}) = - ${b4}</code>) :<br>
+          B = ${b1} + ${b2} + ${Math.abs(b3)} - ${b4} - ${Math.abs(b5)}<br>
+          B = (${b2} + ${Math.abs(b3)}) - (${Math.abs(b1)} + ${b4} + ${Math.abs(b5)})<br>
+          B = ${bPos} - ${bNeg} = <strong>${ansB}</strong>`;
+
+        const c1 = -randInt(6, 18);
+        const c2 = -randInt(3, 12);
+        const c3 = -randInt(4, 12);
+        const c4 = randInt(1, 9);
+        const c5 = randInt(2, 10);
+        const c6 = -randInt(3, 12);
+        const c7 = randInt(8, 22);
+        const p1 = c3 + c4;
+        const p2 = c5 + c6;
+        ansC = c1 + c2 - p1 + p2 + c7;
+        document.getElementById("ex1-expr-c").textContent =
+          `C = ${c1} - ${Math.abs(c2)} - (${c3} + ${c4}) + (${c5} - ${Math.abs(c6)}) + ${c7}`;
+
+        document.getElementById("corr-ex1-c").innerHTML =
+          `<strong class="corr-head">Correction d&eacute;taill&eacute;e :</strong>
+          1. On calcule d'abord les parenth&egrave;ses : <code>${c3} + ${c4} = ${p1}</code> et <code>${c5} - ${Math.abs(c6)} = ${p2}</code>.<br>
+          2. On remplace : C = ${c1} - ${Math.abs(c2)} - (${p1}) + (${p2}) + ${c7}<br>
+          3. On simplifie et on calcule : C = <strong>${ansC}</strong>`;
+      }
+
+      // --- EX 2 : Langage naturel / alg&eacute;brique ---
+      let chosenEx2;
+      if (isInitial) {
+        chosenEx2 = {
+          q1: "1/ Soit <em>a</em> un nombre, exprimer en une seule expression : <strong>la moiti&eacute; de la diff&eacute;rence entre le triple de <em>a</em> et 7</strong>.",
+          opts1: ["(3a - 7) / 2", "3a - 7 / 2", "2 &times; (3a - 7)", "(a + 3 - 7) / 2"],
+          ans1: 0,
+          corr1: `<strong>R&eacute;ponse : (3a - 7) / 2</strong><br>1. Le triple de <em>a</em> s'&eacute;crit <code>3a</code>.<br>2. La diff&eacute;rence entre <code>3a</code> et 7 s'&eacute;crit <code>3a - 7</code>.<br>3. La moiti&eacute; de cette diff&eacute;rence consiste &agrave; tout diviser par 2 (avec des parenth&egrave;ses) : <code>(3a - 7) / 2</code>.`,
+          q2: "2/ &Eacute;crire en langage naturel (en fran&ccedil;ais) l'expression : <strong>D = 34 &times; (2x + 43)</strong>",
+          opts2: [
+            "Le produit de 34 par la somme du double de x et de 43",
+            "La somme de 34 et du double de x multipli&eacute; par 43",
+            "Le quotient de 34 par la diff&eacute;rence de 2x et 43",
+            "Le double de 34 ajout&eacute; &agrave; 43x"
+          ],
+          ans2: 0,
+          corr2: `<strong>R&eacute;ponse : Le produit de 34 par la somme du double de x et de 43</strong><br>La derni&egrave;re op&eacute;ration effectu&eacute;e est la multiplication (&times;) devant la parenth&egrave;se : c'est un <strong>produit</strong>. Dans la parenth&egrave;se, on additionne <code>2x</code> (le double de x) et <code>43</code> : c'est une <strong>somme</strong>.`
+        };
+      } else {
+        chosenEx2 = buildDynamicEx2();
+      }
+
+      document.getElementById("ex2-q1-text").innerHTML = chosenEx2.q1;
+      document.getElementById("ex2-q2-text").innerHTML = chosenEx2.q2;
+      document.getElementById("corr-ex2-1").innerHTML = `<strong class="corr-head">Correction d&eacute;taill&eacute;e :</strong>${chosenEx2.corr1}`;
+      document.getElementById("corr-ex2-2").innerHTML = `<strong class="corr-head">Correction d&eacute;taill&eacute;e :</strong>${chosenEx2.corr2}`;
+
+      const q1Opts = document.getElementById("ex2-q1-opts");
+      q1Opts.innerHTML = "";
+      chosenEx2.opts1.forEach((txt, i) => {
+        q1Opts.innerHTML += `<label><input type="radio" name="ex2_1" value="${i}"> <span>${txt}</span></label>`;
+      });
+
+      const q2Opts = document.getElementById("ex2-q2-opts");
+      q2Opts.innerHTML = "";
+      chosenEx2.opts2.forEach((txt, i) => {
+        q2Opts.innerHTML += `<label><input type="radio" name="ex2_2" value="${i}"> <span>${txt}</span></label>`;
+      });
+
+      // --- EX 3 : Confiture ---
+      let totalKg, batchKg, sugarClassic, sugarLight;
+      if (isInitial) {
+        totalKg = 10; batchKg = 2; sugarClassic = 1; sugarLight = 0.8;
+      } else {
+        batchKg = pick([2, 3, 4]);
+        totalKg = batchKg * randInt(3, 6);
+        sugarClassic = pick([1, 1.2, 1.5]);
+        sugarLight = Math.round((sugarClassic - pick([0.2, 0.3, 0.4])) * 10) / 10;
+      }
+      const batches = totalKg / batchKg;
+      const diffPerBatch = Math.round((sugarClassic - sugarLight) * 100) / 100;
+      const savedSugar = Math.round((batches * diffPerBatch) * 100) / 100;
+
+      document.getElementById("ex3-story").innerHTML =
+        `Albert pr&eacute;pare <strong>${totalKg} kg</strong> de confiture. La recette classique utilise <strong>${fmtFr(sugarClassic)} kg</strong> de sucre pour <strong>${batchKg} kg</strong> de confiture. La recette all&eacute;g&eacute;e en sucre utilise <strong>${fmtFr(sugarLight)} kg</strong> de sucre pour <strong>${batchKg} kg</strong> de confiture.<br>En choisissant la recette all&eacute;g&eacute;e plut&ocirc;t que la recette classique, il consomme moins de sucre.`;
+
+      const ex3Options = [
+        `(${totalKg} &divide; ${batchKg}) &times; (${fmtFr(sugarClassic)} - ${fmtFr(sugarLight)})`,
+        `${totalKg} &times; (${fmtFr(sugarClassic)} - ${fmtFr(sugarLight)})`,
+        `(${totalKg} &divide; ${batchKg}) &times; (${fmtFr(sugarClassic)} + ${fmtFr(sugarLight)})`,
+        `${totalKg} - ${batchKg} &times; (${fmtFr(sugarClassic)} - ${fmtFr(sugarLight)})`
+      ];
+      const ex3OptsDiv = document.getElementById("ex3-q1-opts");
+      ex3OptsDiv.innerHTML = "";
+      ex3Options.forEach((txt, i) => {
+        ex3OptsDiv.innerHTML += `<label><input type="radio" name="ex3_1" value="${i}"> <span>${txt}</span></label>`;
+      });
+
+      document.getElementById("corr-ex3-1").innerHTML =
+        `<strong class="corr-head">Correction d&eacute;taill&eacute;e :</strong>
+        1. Les quantit&eacute;s de sucre sont donn&eacute;es pour <strong>${batchKg} kg</strong> de confiture. Dans ${totalKg} kg, il y a donc <code>${totalKg} &divide; ${batchKg}</code> portions de ${batchKg} kg.<br>
+        2. Sur chaque portion de ${batchKg} kg, il &eacute;conomise <code>${fmtFr(sugarClassic)} - ${fmtFr(sugarLight)}</code> kg de sucre.<br>
+        3. L'expression est donc : <strong>(${totalKg} &divide; ${batchKg}) &times; (${fmtFr(sugarClassic)} - ${fmtFr(sugarLight)})</strong>.`;
+
+      document.getElementById("corr-ex3-2").innerHTML =
+        `<strong class="corr-head">Correction d&eacute;taill&eacute;e :</strong>
+        (${totalKg} &divide; ${batchKg}) &times; (${fmtFr(sugarClassic)} - ${fmtFr(sugarLight)})<br>
+        = ${batches} &times; ${fmtFr(diffPerBatch)}<br>
+        = <strong>${fmtFr(savedSugar)} kg</strong> de sucre &eacute;conomis&eacute;.`;
+
+      // --- EX 4 : Rep&egrave;re orthogonal ---
+      let ax, ay, bx, by, cx, cy;
+      if (isInitial) {
+        ax = -3; ay = -1; bx = 4; by = -2; cx = 0; cy = 2;
+      } else {
+        ax = -randInt(2, 4);
+        ay = -randInt(1, 3);
+        bx = randInt(2, 4);
+        by = -randInt(1, 3);
+        cx = randInt(-1, 1);
+        cy = randInt(2, 4);
+      }
+      const ex = (ax + cx) / 2;
+      const ey = (ay + cy) / 2;
+      const fx = (bx + cx) / 2;
+      const fy = (by + cy) / 2;
+
+      document.getElementById("ex4-enonce").innerHTML =
+        `Dans un rep&egrave;re orthogonal d'origine O, on place les points <strong>A(${ax} ; ${ay})</strong>, <strong>B(${bx} ; ${by})</strong> et <strong>C(${cx} ; ${cy})</strong>.<br><strong>3/</strong> On construit E milieu du segment [AC] et F milieu du segment [BC]. Donne leurs coordonn&eacute;es :`;
+
+      document.getElementById("corr-ex4-3e").innerHTML =
+        `<strong class="corr-head">Correction d&eacute;taill&eacute;e :</strong>
+        Les coordonn&eacute;es du milieu sont la moyenne des coordonn&eacute;es des extr&eacute;mit&eacute;s A(${ax} ; ${ay}) et C(${cx} ; ${cy}) :<br>
+        &bull; x<sub>E</sub> = (${ax} + ${cx}) / 2 = ${ax + cx} / 2 = <strong>${fmtFr(ex)}</strong><br>
+        &bull; y<sub>E</sub> = (${ay} + ${cy}) / 2 = ${ay + cy} / 2 = <strong>${fmtFr(ey)}</strong><br>
+        Donc <strong>E(${fmtFr(ex)} ; ${fmtFr(ey)})</strong>.`;
+
+      document.getElementById("corr-ex4-3f").innerHTML =
+        `<strong class="corr-head">Correction d&eacute;taill&eacute;e :</strong>
+        On calcule la moyenne des coordonn&eacute;es de B(${bx} ; ${by}) et C(${cx} ; ${cy}) :<br>
+        &bull; x<sub>F</sub> = (${bx} + ${cx}) / 2 = ${bx + cx} / 2 = <strong>${fmtFr(fx)}</strong><br>
+        &bull; y<sub>F</sub> = (${by} + ${cy}) / 2 = ${by + cy} / 2 = <strong>${fmtFr(fy)}</strong><br>
+        Donc <strong>F(${fmtFr(fx)} ; ${fmtFr(fy)})</strong>.`;
+
+      document.getElementById("corr-ex4-4").innerHTML =
+        `<strong class="corr-head">Correction d&eacute;taill&eacute;e :</strong>
+        &bull; &Agrave; gauche de l'axe vertical des ordonn&eacute;es, l'<strong>abscisse est n&eacute;gative</strong>.<br>
+        &bull; En haut (au-dessus de l'axe horizontal des abscisses), l'<strong>ordonn&eacute;e est positive</strong>.<br>
+        R&eacute;ponse : <strong>Abscisse n&eacute;gative et ordonn&eacute;e positive</strong>.`;
+
+      document.getElementById("corr-ex4-5").innerHTML =
+        `<strong class="corr-head">Correction d&eacute;taill&eacute;e :</strong>
+        L'ordonn&eacute;e se lit sur l'axe vertical. Les nombres positifs se situent au-dessus de l'origine O, donc <strong>dans la partie situ&eacute;e au-dessus de l'axe des abscisses (en haut)</strong>.`;
+
+      const svgW = 360, svgH = 300, cx0 = 180, cy0 = 150, step = 28;
+      let gridSvg = `<svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}">`;
+      for (let i = -5; i <= 5; i++) {
+        const x = cx0 + i * step;
+        const y = cy0 - i * step;
+        gridSvg += `<line x1="${x}" y1="10" x2="${x}" y2="290" stroke="#e5e7eb" stroke-width="1" />`;
+        gridSvg += `<line x1="20" y1="${y}" x2="340" y2="${y}" stroke="#e5e7eb" stroke-width="1" />`;
+      }
+      gridSvg += `<line x1="20" y1="${cy0}" x2="345" y2="${cy0}" stroke="#1f2937" stroke-width="2" />`;
+      gridSvg += `<polygon points="345,${cy0 - 4} 353,${cy0} 345,${cy0 + 4}" fill="#1f2937" />`;
+      gridSvg += `<line x1="${cx0}" y1="290" x2="${cx0}" y2="10" stroke="#1f2937" stroke-width="2" />`;
+      gridSvg += `<polygon points="${cx0 - 4},10 ${cx0},2 ${cx0 + 4},10" fill="#1f2937" />`;
+      gridSvg += `<text x="${cx0 - 14}" y="${cy0 + 15}" font-size="12" font-weight="bold">O</text>`;
+      gridSvg += `<text x="${cx0 + step - 3}" y="${cy0 + 15}" font-size="11">1</text>`;
+      gridSvg += `<text x="${cx0 - 14}" y="${cy0 - step + 4}" font-size="11">1</text>`;
+
+      const pxA = cx0 + ax * step, pyA = cy0 - ay * step;
+      const pxB = cx0 + bx * step, pyB = cy0 - by * step;
+      const pxC = cx0 + cx * step, pyC = cy0 - cy * step;
+      gridSvg += `<polygon points="${pxA},${pyA} ${pxB},${pyB} ${pxC},${pyC}" fill="rgba(37,99,235,0.08)" stroke="#2563eb" stroke-width="1.5" />`;
+      gridSvg += `<circle cx="${pxA}" cy="${pyA}" r="4" fill="#dc2626" /><text x="${pxA - 14}" y="${pyA + 14}" font-weight="bold" font-size="13" fill="#dc2626">A</text>`;
+      gridSvg += `<circle cx="${pxB}" cy="${pyB}" r="4" fill="#dc2626" /><text x="${pxB + 6}" y="${pyB + 14}" font-weight="bold" font-size="13" fill="#dc2626">B</text>`;
+      gridSvg += `<circle cx="${pxC}" cy="${pyC}" r="4" fill="#dc2626" /><text x="${pxC + 6}" y="${pyC - 6}" font-weight="bold" font-size="13" fill="#dc2626">C</text>`;
+      gridSvg += `</svg>`;
+      document.getElementById("ex4-svg").innerHTML = gridSvg;
+
+      // --- EX 5 : Sym&eacute;trie centrale ---
+      const nmLen = isInitial ? 4.5 : pick([3.6, 4.2, 5.4, 6.0, 6.5]);
+      const ohLen = isInitial ? 0.7 : pick([0.8, 1.1, 1.3, 1.5]);
+      document.getElementById("ex5-enonce").innerHTML =
+        `Le triangle MNP est rectangle et isoc&egrave;le en N tel que <strong>NM = ${fmtFr(nmLen)} cm</strong>.<br>On trace la droite (d) passant par N et perpendiculaire &agrave; (MP) ; elle coupe (MP) en H. On place le point O &agrave; ${fmtFr(ohLen)} cm de H sur [NH], puis on construit le sym&eacute;trique M'N'P' du triangle MNP par rapport au point O.`;
+
+      document.getElementById("corr-ex5-2").innerHTML =
+        `<strong class="corr-head">Correction d&eacute;taill&eacute;e :</strong>
+        Le segment [N'M'] est le sym&eacute;trique du segment [NM] par rapport au point O.<br>
+        Or, la sym&eacute;trie centrale conserve les longueurs, donc N'M' = NM = <strong>${fmtFr(nmLen)} cm</strong>.`;
+
+      document.getElementById("corr-ex5-3").innerHTML =
+        `<strong class="corr-head">Correction d&eacute;taill&eacute;e :</strong>
+        La droite (M'P') est la sym&eacute;trique de la droite (MP) par rapport au point O.<br>
+        Propri&eacute;t&eacute; : <strong>le sym&eacute;trique d'une droite par une sym&eacute;trie centrale est une droite parall&egrave;le</strong>. Donc (MP) // (M'P').`;
+
+      document.getElementById("corr-ex5-4").innerHTML =
+        `<strong class="corr-head">Correction d&eacute;taill&eacute;e :</strong>
+        Le triangle MNP est isoc&egrave;le en N, donc la hauteur (NH) est son axe de sym&eacute;trie. Comme le centre O appartient &agrave; (NH), la droite <strong>(NH) est aussi axe de sym&eacute;trie de M'N'P'</strong>. La figure compl&egrave;te poss&egrave;de donc <strong>1 seul axe de sym&eacute;trie : la droite (NH)</strong>.`;
+
+      state = {
+        ansA, ansB, ansC,
+        ex2Ans1: chosenEx2.ans1,
+        ex2Ans2: chosenEx2.ans2,
+        savedSugar,
+        ex, ey, fx, fy,
+        nmLen
+      };
+
+      resetInputsAndStyles();
+    }
+
+    function resetInputsAndStyles() {
+      document.getElementById("summary").textContent = "";
+      ["ex1-a", "ex1-b", "ex1-c", "ex3-q2", "ex4-ex", "ex4-ey", "ex4-fx", "ex4-fy", "ex5-len"].forEach(id => {
+        const el = document.getElementById(id);
+        el.value = "";
+        el.style.borderColor = "#cbd5e1";
+      });
+      ["ex4-q4", "ex4-q5", "ex5-just1", "ex5-just2", "ex5-axes"].forEach(id => {
+        const el = document.getElementById(id);
+        el.value = "";
+        el.style.borderColor = "#cbd5e1";
+      });
+      document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+
+      document.querySelectorAll(".card, .sub-block").forEach(el => {
+        el.classList.remove("wrong", "correct-mark");
+      });
+
+      document.querySelectorAll(".status").forEach(s => {
+        s.classList.remove("err", "ok");
+        s.textContent = "";
+      });
+
+      document.querySelectorAll(".corr-box").forEach(c => {
+        c.classList.remove("visible");
+      });
+    }
+
+    function markInput(el, isOk) {
+      el.style.borderColor = isOk ? "#16a34a" : "#dc2626";
+    }
+
+    function setSubBlockResult(blockId, statusId, isOk, errMsg) {
+      const block = document.getElementById(blockId);
+      const status = document.getElementById(statusId);
+      block.classList.remove("wrong", "correct-mark");
+      status.classList.remove("err", "ok");
+      if (isOk) {
+        block.classList.add("correct-mark");
+        status.classList.add("ok");
+        status.textContent = "Réponse validée !";
+        return 0;
+      } else {
+        block.classList.add("wrong");
+        status.classList.add("err");
+        status.textContent = errMsg;
+        return 1;
+      }
+    }
+
+    function evaluateRadioSubBlock(radioName, expectedIdx, blockId, statusId) {
+      const selected = document.querySelector(`input[name="${radioName}"]:checked`);
+      if (!selected) {
+        return setSubBlockResult(blockId, statusId, false, "Erreur : aucune réponse sélectionnée.");
+      } else if (Number(selected.value) !== expectedIdx) {
+        return setSubBlockResult(blockId, statusId, false, "Erreur : réponse incorrecte.");
+      } else {
+        return setSubBlockResult(blockId, statusId, true, "");
+      }
+    }
+
+    document.getElementById("validateAllBtn").addEventListener("click", () => {
+      let totalErr = 0;
+
+      // EX 1 (&agrave; la question pr&egrave;s : A, B, C)
+      const in1A = document.getElementById("ex1-a");
+      const ok1A = approxEqual(parseNum(in1A.value), state.ansA);
+      markInput(in1A, ok1A);
+      const e1A = setSubBlockResult("block-ex1-a", "st-ex1-a", ok1A, in1A.value.trim() ? "Erreur : calcul incorrect." : "Erreur : champ vide.");
+
+      const in1B = document.getElementById("ex1-b");
+      const ok1B = approxEqual(parseNum(in1B.value), state.ansB);
+      markInput(in1B, ok1B);
+      const e1B = setSubBlockResult("block-ex1-b", "st-ex1-b", ok1B, in1B.value.trim() ? "Erreur : calcul incorrect." : "Erreur : champ vide.");
+
+      const in1C = document.getElementById("ex1-c");
+      const ok1C = approxEqual(parseNum(in1C.value), state.ansC);
+      markInput(in1C, ok1C);
+      const e1C = setSubBlockResult("block-ex1-c", "st-ex1-c", ok1C, in1C.value.trim() ? "Erreur : calcul incorrect." : "Erreur : champ vide.");
+
+      const e1 = e1A + e1B + e1C;
+      setCardStatus("card-ex1", "status-ex1", e1);
+      totalErr += e1;
+
+      // EX 2 (&agrave; la question pr&egrave;s : 1/ et 2/)
+      const e2_1 = evaluateRadioSubBlock("ex2_1", state.ex2Ans1, "block-ex2-1", "st-ex2-1");
+      const e2_2 = evaluateRadioSubBlock("ex2_2", state.ex2Ans2, "block-ex2-2", "st-ex2-2");
+      const e2 = e2_1 + e2_2;
+      setCardStatus("card-ex2", "status-ex2", e2);
+      totalErr += e2;
+
+      // EX 3 (&agrave; la question pr&egrave;s : 1/ et 2/)
+      const e3_1 = evaluateRadioSubBlock("ex3_1", 0, "block-ex3-1", "st-ex3-1");
+      const in3_2 = document.getElementById("ex3-q2");
+      const ok3_2 = approxEqual(parseNum(in3_2.value), state.savedSugar);
+      markInput(in3_2, ok3_2);
+      const e3_2 = setSubBlockResult("block-ex3-2", "st-ex3-2", ok3_2, in3_2.value.trim() ? "Erreur : calcul incorrect." : "Erreur : champ vide.");
+      const e3 = e3_1 + e3_2;
+      setCardStatus("card-ex3", "status-ex3", e3);
+      totalErr += e3;
+
+      // EX 4 (&agrave; la question pr&egrave;s : E, F, 4/, 5/)
+      const inEx = document.getElementById("ex4-ex");
+      const inEy = document.getElementById("ex4-ey");
+      const okEx = approxEqual(parseNum(inEx.value), state.ex);
+      const okEy = approxEqual(parseNum(inEy.value), state.ey);
+      markInput(inEx, okEx);
+      markInput(inEy, okEy);
+      const e4_3e = setSubBlockResult("block-ex4-3e", "st-ex4-3e", okEx && okEy, "Erreur : coordonnées de E incorrectes ou incomplètes.");
+
+      const inFx = document.getElementById("ex4-fx");
+      const inFy = document.getElementById("ex4-fy");
+      const okFx = approxEqual(parseNum(inFx.value), state.fx);
+      const okFy = approxEqual(parseNum(inFy.value), state.fy);
+      markInput(inFx, okFx);
+      markInput(inFy, okFy);
+      const e4_3f = setSubBlockResult("block-ex4-3f", "st-ex4-3f", okFx && okFy, "Erreur : coordonnées de F incorrectes ou incomplètes.");
+
+      const sel4_4 = document.getElementById("ex4-q4");
+      const ok4_4 = sel4_4.value === "neg_pos";
+      markInput(sel4_4, ok4_4);
+      const e4_4 = setSubBlockResult("block-ex4-4", "st-ex4-4", ok4_4, sel4_4.value ? "Erreur : réponse incorrecte." : "Erreur : aucune réponse sélectionnée.");
+
+      const sel4_5 = document.getElementById("ex4-q5");
+      const ok4_5 = sel4_5.value === "haut";
+      markInput(sel4_5, ok4_5);
+      const e4_5 = setSubBlockResult("block-ex4-5", "st-ex4-5", ok4_5, sel4_5.value ? "Erreur : réponse incorrecte." : "Erreur : aucune réponse sélectionnée.");
+
+      const e4 = e4_3e + e4_3f + e4_4 + e4_5;
+      setCardStatus("card-ex4", "status-ex4", e4);
+      totalErr += e4;
+
+      // EX 5 (&agrave; la question pr&egrave;s : 2/, 3/, 4/)
+      const in5Len = document.getElementById("ex5-len");
+      const sel5J1 = document.getElementById("ex5-just1");
+      const ok5Len = approxEqual(parseNum(in5Len.value), state.nmLen);
+      const ok5J1 = sel5J1.value === "sym_longueur";
+      markInput(in5Len, ok5Len);
+      markInput(sel5J1, ok5J1);
+      const e5_2 = setSubBlockResult("block-ex5-2", "st-ex5-2", ok5Len && ok5J1, "Erreur : longueur ou justification incorrecte.");
+
+      const sel5J2 = document.getElementById("ex5-just2");
+      const ok5J2 = sel5J2.value === "sym_para";
+      markInput(sel5J2, ok5J2);
+      const e5_3 = setSubBlockResult("block-ex5-3", "st-ex5-3", ok5J2, sel5J2.value ? "Erreur : propriété incorrecte." : "Erreur : aucune réponse sélectionnée.");
+
+      const sel5Ax = document.getElementById("ex5-axes");
+      const ok5Ax = sel5Ax.value === "1";
+      markInput(sel5Ax, ok5Ax);
+      const e5_4 = setSubBlockResult("block-ex5-4", "st-ex5-4", ok5Ax, sel5Ax.value ? "Erreur : réponse incorrecte." : "Erreur : aucune réponse sélectionnée.");
+
+      const e5 = e5_2 + e5_3 + e5_4;
+      setCardStatus("card-ex5", "status-ex5", e5);
+      totalErr += e5;
+
+      const summary = document.getElementById("summary");
+      if (totalErr === 0) {
+        summary.style.color = "#15803d";
+        summary.textContent = "Sans faute ! 14 / 14 questions validées.";
+      } else {
+        summary.style.color = "#b91c1c";
+        summary.textContent = `${totalErr} question(s) en erreur sur 14.`;
+      }
+    });
+
+    function setCardStatus(cardId, statusId, errCount) {
+      const card = document.getElementById(cardId);
+      const status = document.getElementById(statusId);
+      card.classList.remove("wrong", "correct-mark");
+      status.classList.remove("err", "ok");
+      if (errCount > 0) {
+        card.classList.add("wrong");
+        status.classList.add("err");
+        status.textContent = `${errCount} question(s) en erreur dans cet exercice.`;
+      } else {
+        card.classList.add("correct-mark");
+        status.classList.add("ok");
+        status.textContent = "Exercice entièrement validé !";
+      }
+    }
+
+    document.getElementById("resetBtn").addEventListener("click", resetInputsAndStyles);
+    document.getElementById("newExBtn").addEventListener("click", () => generateExercises(false));
+
+    // Initialisation avec les valeurs exactes du contr&ocirc;le
+    generateExercises(true);
+  </script>
+</body>
+</html>
