@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QCM &mdash; Naissance de l'Islam (5e)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #f4f6f9;
+      color: #1f2937;
+      margin: 0;
+      padding: 24px 16px 60px;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+    }
+    .subtitle {
+      margin: 0 0 24px;
+      color: #6b7280;
+      font-size: 0.95rem;
+    }
+    .question {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      background: #fafafa;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    .question.wrong {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+    .question.correct-mark {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .q-title {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 4px;
+    }
+    .options label:hover {
+      background: rgba(0, 0, 0, 0.04);
+    }
+    .status {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+    .status.err {
+      color: #b91c1c;
+    }
+    .status.ok {
+      color: #15803d;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid #e5e7eb;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    button.secondary {
+      background: #e5e7eb;
+      color: #1f2937;
+    }
+    button.secondary:hover {
+      background: #d1d5db;
+    }
+    #summary {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>QCM &mdash; De la naissance de l'Islam &agrave; la prise de Bagdad</h1>
+    <p class="subtitle">15 questions &bull; Validation globale (les erreurs sont signal&eacute;es, sans affichage des corrections)</p>
+
+    <form id="qcmForm"></form>
+
+    <div class="actions">
+      <button type="button" id="validateBtn">Tout valider</button>
+      <button type="button" class="secondary" id="resetBtn">R&eacute;initialiser</button>
+      <div id="summary"></div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "\u00c0 quel si\u00e8cle l'Islam na\u00eet-il en Arabie ?",
+        options: ["Ve si\u00e8cle", "VIIe si\u00e8cle", "IXe si\u00e8cle", "Xe si\u00e8cle"],
+        answer: 1
+      },
+      {
+        q: "Quelle est la religion majoritaire des B\u00e9douins arabes au moment de la naissance de l'Islam ?",
+        options: ["Le monoth\u00e9isme juif", "Le christianisme", "Le polyth\u00e9isme", "Le bouddhisme"],
+        answer: 2
+      },
+      {
+        q: "Quelles minorit\u00e9s monoth\u00e9istes sont \u00e9galement pr\u00e9sentes en Arabie \u00e0 cette \u00e9poque ?",
+        options: [
+          "Une minorit\u00e9 juive et une minorit\u00e9 chr\u00e9tienne",
+          "Une minorit\u00e9 zoroastrienne et une minorit\u00e9 juive",
+          "Une minorit\u00e9 chr\u00e9tienne et une minorit\u00e9 hindoue",
+          "Aucune minorit\u00e9 monoth\u00e9iste"
+        ],
+        answer: 0
+      },
+      {
+        q: "O\u00f9 et en quelle ann\u00e9e Mahomet est-il n\u00e9 ?",
+        options: ["\u00c0 M\u00e9dine en 571", "\u00c0 La Mecque en 571", "\u00c0 La Mecque en 622", "\u00c0 Bagdad en 632"],
+        answer: 1
+      },
+      {
+        q: "\u00c0 quel \u00e2ge Mahomet aurait-il re\u00e7u la visite de l'ange Gabriel ?",
+        options: ["20 ans", "30 ans", "40 ans", "50 ans"],
+        answer: 2
+      },
+      {
+        q: "Selon le document 1, quel message l'ange Gabriel transmet-il \u00e0 Mahomet ?",
+        options: [
+          "Qu'il doit quitter l'Arabie pour l'Europe",
+          "Qu'il est le proph\u00e8te d'Allah et qu'il lui apporte son message",
+          "Qu'il doit devenir roi de La Mecque",
+          "Qu'il doit copier les lois romaines"
+        ],
+        answer: 1
+      },
+      {
+        q: "Comment Mahomet r\u00e9agit-il d'abord lors de cette apparition sur le mont Hira (Doc 1) ?",
+        options: [
+          "Il est \u00e9pouvant\u00e9 et croit \u00eatre devenu fou",
+          "Il se r\u00e9jouit imm\u00e9diatement et rassemble la foule",
+          "Il s'endort aussit\u00f4t",
+          "Il part directement \u00e0 M\u00e9dine"
+        ],
+        answer: 0
+      },
+      {
+        q: "Quel \u00e9v\u00e9nement se produit en 622 et marque le d\u00e9but de l'\u00e8re musulmane ?",
+        options: [
+          "La naissance de Mahomet",
+          "La mort de Mahomet",
+          "L'H\u00e9gire (le d\u00e9part vers M\u00e9dine)",
+          "La r\u00e9daction de la Sunna"
+        ],
+        answer: 2
+      },
+      {
+        q: "Pourquoi les habitants de La Mecque s'opposent-ils \u00e0 Mahomet (Doc 2) ?",
+        options: [
+          "Parce qu'il pr\u00eache l'islam et critique leurs divinit\u00e9s et anc\u00eatres",
+          "Parce qu'il refuse de payer l'imp\u00f4t",
+          "Parce qu'il veut fermer le march\u00e9 de La Mecque",
+          "Parce qu'il vient d'un empire \u00e9tranger"
+        ],
+        answer: 0
+      },
+      {
+        q: "Qui est Abu Talib mentionn\u00e9 dans le document 2 ?",
+        options: ["Le fils de Mahomet", "L'oncle de Mahomet", "L'ange messager", "Un calife du Xe si\u00e8cle"],
+        answer: 1
+      },
+      {
+        q: "En quelle ann\u00e9e Mahomet meurt-il, apr\u00e8s avoir fond\u00e9 le premier \u00c9tat musulman ?",
+        options: ["571", "610", "622", "632"],
+        answer: 3
+      },
+      {
+        q: "Qu'est-ce que la Sunna ?",
+        options: [
+          "Un trait\u00e9 de paix entre tribus arabes",
+          "L'ensemble des actes et paroles de Mahomet transmis par ses disciples",
+          "La ville o\u00f9 est n\u00e9 Mahomet",
+          "Une forteresse mongole"
+        ],
+        answer: 1
+      },
+      {
+        q: "\u00c0 quel si\u00e8cle les textes cit\u00e9s (Ibn Hich\u00e2m / Sunna) ont-ils \u00e9t\u00e9 r\u00e9dig\u00e9s ou regroup\u00e9s ?",
+        options: ["VIe si\u00e8cle", "VIIe si\u00e8cle", "Xe si\u00e8cle", "XIIe si\u00e8cle"],
+        answer: 2
+      },
+      {
+        q: "Quel probl\u00e8me cela pose-t-il aux historiens que ces textes aient \u00e9t\u00e9 \u00e9crits au Xe si\u00e8cle ?",
+        options: [
+          "Ils sont \u00e9crits en latin",
+          "L'auteur n'a pas \u00e9t\u00e9 t\u00e9moin direct de la vie de Mahomet au VIIe si\u00e8cle",
+          "Ils ne mentionnent aucune ville",
+          "Ils datent d'avant l'\u00e9criture"
+        ],
+        answer: 1
+      },
+      {
+        q: "Quel probl\u00e8me particulier pose aux historiens le caract\u00e8re religieux de ces textes ?",
+        options: [
+          "Ils contiennent des r\u00e9cits surnaturels (comme l'ange) non prouvables scientifiquement par l'historien",
+          "Ils sont trop courts pour \u00eatre lus",
+          "Ils ne parlent pas d'Arabie",
+          "Ils ont tous \u00e9t\u00e9 d\u00e9truits"
+        ],
+        answer: 0
+      }
+    ];
+
+    const form = document.getElementById("qcmForm");
+
+    questions.forEach((item, idx) => {
+      const div = document.createElement("div");
+      div.className = "question";
+      div.id = `q-box-${idx}`;
+
+      const title = document.createElement("div");
+      title.className = "q-title";
+      title.textContent = `${idx + 1}. ${item.q}`;
+      div.appendChild(title);
+
+      const opts = document.createElement("div");
+      opts.className = "options";
+
+      item.options.forEach((optText, optIdx) => {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = `q${idx}`;
+        input.value = optIdx;
+        label.appendChild(input);
+        label.appendChild(document.createTextNode(optText));
+        opts.appendChild(label);
+      });
+
+      const status = document.createElement("div");
+      status.className = "status";
+      status.id = `status-${idx}`;
+
+      div.appendChild(opts);
+      div.appendChild(status);
+      form.appendChild(div);
+    });
+
+    document.getElementById("validateBtn").addEventListener("click", () => {
+      let errors = 0;
+      let unanswered = 0;
+
+      questions.forEach((item, idx) => {
+        const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+        const box = document.getElementById(`q-box-${idx}`);
+        const status = document.getElementById(`status-${idx}`);
+
+        box.classList.remove("wrong", "correct-mark");
+        status.classList.remove("err", "ok");
+
+        if (!selected) {
+          unanswered++;
+          errors++;
+          box.classList.add("wrong");
+          status.classList.add("err");
+          status.textContent = "Erreur : aucune r\u00e9ponse s\u00e9lectionn\u00e9e.";
+        } else if (Number(selected.value) !== item.answer) {
+          errors++;
+          box.classList.add("wrong");
+          status.classList.add("err");
+          status.textContent = "Erreur : r\u00e9ponse incorrecte.";
+        } else {
+          box.classList.add("correct-mark");
+          status.classList.add("ok");
+          status.textContent = "R\u00e9ponse valid\u00e9e.";
+        }
+      });
+
+      const summary = document.getElementById("summary");
+      if (errors === 0) {
+        summary.style.color = "#15803d";
+        summary.textContent = "Sans faute ! 15 / 15 valid\u00e9es.";
+      } else {
+        summary.style.color = "#b91c1c";
+        summary.textContent = `${errors} erreur(s) sur ${questions.length} questions` +
+          (unanswered > 0 ? ` (dont ${unanswered} non r\u00e9pondue(s)).` : ".");
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      form.reset();
+      document.getElementById("summary").textContent = "";
+      questions.forEach((_, idx) => {
+        const box = document.getElementById(`q-box-${idx}`);
+        const status = document.getElementById(`status-${idx}`);
+        box.classList.remove("wrong", "correct-mark");
+        status.classList.remove("err", "ok");
+        status.textContent = "";
+      });
+    });
+  </script>
+</body>
+</html>
