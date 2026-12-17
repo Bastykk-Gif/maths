@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bulletin de Notes & Graphiques Interactifs</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: '#1a4388',
+            coral: '#eb5244',
+            skybar: '#84b2e6',
+            excelYellow: '#fff3a0',
+            canvasBg: '#f5f7fa'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f5f7fa;
+      font-family: 'Inter', sans-serif;
+      color: #1e293b;
+    }
+    .avg-badge {
+      background-color: #fff3a0;
+      border: 1px solid #e6d150;
+      color: #5c4b00;
+    }
+    .card-shadow {
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    }
+    .chart-card-header {
+      background-color: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.6;
+    }
+    .smooth-input {
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .smooth-input:focus {
+      outline: none;
+      border-color: #1a4388;
+      box-shadow: 0 0 0 3px rgba(26, 67, 136, 0.12);
+      background-color: #ffffff;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-16">
+
+  <!-- Toast de notification (remplace alert) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modale de confirmation / ajout d'élève (remplace confirm / prompt) -->
+  <div id="modalOverlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div id="modalBox" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 transform transition-all">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modalTitle" class="text-lg font-bold text-brand">Titre</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition" aria-label="Fermer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modalBody" class="text-sm text-slate-600 mb-6"></div>
+      <div id="modalActions" class="flex items-center justify-end gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Modale plein écran pour les graphiques -->
+  <div id="chartFullscreenOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full h-full max-w-[96vw] max-h-[94vh] flex flex-col overflow-hidden">
+      <div class="chart-card-header px-5 py-3.5 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-1 h-5 rounded-full bg-brand"></span>
+          <h3 id="chartFullscreenTitle" class="text-lg font-bold text-brand">Graphique</h3>
+        </div>
+        <button onclick="closeChartFullscreen()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition" title="Fermer (Échap)">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          <span>Fermer</span>
+        </button>
+      </div>
+      <div class="p-4 sm:p-6 flex-1 flex flex-col min-h-0">
+        <div id="chartFullscreenLegend" class="flex flex-wrap items-center justify-center gap-5 mb-4 bg-white border border-slate-200 rounded-xl px-5 py-2.5 self-center shadow-xs text-sm font-medium text-slate-700 shrink-0"></div>
+        <div class="relative flex-1 w-full min-h-0">
+          <canvas id="fullscreenChartCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barre supérieure (Header) -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Logo & Titre -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Bulletin de Notes</h1>
+            <p class="text-xs text-slate-500">Gestion interactive des moyennes &amp; graphiques</p>
+          </div>
+        </div>
+
+        <!-- Filtre élève & Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Sélection élève -->
+          <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+            <label for="studentSelect" class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Élève</label>
+            <select id="studentSelect" onchange="onStudentChange(this.value)" class="bg-transparent text-sm font-semibold text-brand focus:outline-none cursor-pointer pr-1"></select>
+          </div>
+
+          <!-- Bouton + Nouvel élève -->
+          <button onclick="openAddStudentModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand hover:bg-[#15356d] text-white text-sm font-semibold transition shadow-xs">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span>Nouvel élève</span>
+          </button>
+
+          <!-- Bouton Supprimer élève -->
+          <button onclick="openDeleteStudentModal()" title="Supprimer l'élève actif" class="inline-flex items-center justify-center p-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+
+          <div class="hidden sm:block h-6 w-px bg-slate-200 mx-1"></div>
+
+          <!-- Bouton Sauvegarder -->
+          <button onclick="manualSave()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">
+            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+            <span>Sauvegarder</span>
+          </button>
+
+          <!-- Exporter JSON -->
+          <button onclick="exportJSON()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">
+            <svg class="w-4 h-4 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>Exporter JSON</span>
+          </button>
+
+          <!-- Importer JSON -->
+          <button onclick="triggerImportJSON()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">
+            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <span>Importer JSON</span>
+          </button>
+          <input id="jsonFileInput" type="file" accept=".json,application/json" class="hidden" onchange="handleImportJSON(event)">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenu principal -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+    <!-- 2. Cartes de synthèse (uniquement Élève et Classe) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- Moyenne élève -->
+      <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-200/80 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Moyenne générale élève</p>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="kpiStudentAvg" class="text-3xl font-extrabold text-brand avg-badge px-2.5 py-0.5 rounded-lg">--</span>
+            <span class="text-sm font-semibold text-slate-400">/ 20</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1.5">Coef. 1 par matière principale</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-red-50 text-coral flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        </div>
+      </div>
+
+      <!-- Moyenne classe -->
+      <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-200/80 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Moyenne générale classe</p>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="kpiClassAvg" class="text-3xl font-extrabold text-slate-900">--</span>
+            <span class="text-sm font-semibold text-slate-400">/ 20</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1.5">Moyenne pondérée par matière</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Graphiques interactifs -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+      <!-- Graphique 1 : Les moyennes par matière -->
+      <div class="xl:col-span-7 bg-white rounded-2xl card-shadow border border-slate-200/80 overflow-hidden flex flex-col">
+        <div class="chart-card-header px-5 py-3.5 flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-1 h-5 rounded-full bg-brand"></span>
+            <h2 class="text-base font-bold text-brand">Les moyennes par matière</h2>
+          </div>
+          <button onclick="openChartFullscreen('bar')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold transition" title="Agrandir le graphique">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+            <span>Agrandir</span>
+          </button>
+        </div>
+        <div class="p-4 sm:p-5 flex-1 flex flex-col">
+          <!-- Légende personnalisée fidèle au bulletin -->
+          <div class="flex flex-wrap items-center justify-center gap-4 mb-3 bg-white border border-slate-200 rounded-xl px-4 py-2 self-center shadow-xs text-xs font-medium text-slate-700">
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-0.5 bg-coral inline-block relative">
+                <span class="w-2.5 h-2.5 rounded-full bg-coral inline-block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></span>
+              </span>
+              <span>Moyennes de l'élève</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-[1.5px] bg-slate-900 inline-block relative">
+                <span class="w-2 h-2 bg-slate-900 rotate-45 inline-block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></span>
+              </span>
+              <span>Moyennes de la classe</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-skybar inline-block"></span>
+              <span>Moyennes min et max de la classe</span>
+            </div>
+          </div>
+          <div class="chart-container h-[340px] sm:h-[380px]">
+            <canvas id="barComboChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graphique 2 : Radar des moyennes -->
+      <div class="xl:col-span-5 bg-white rounded-2xl card-shadow border border-slate-200/80 overflow-hidden flex flex-col">
+        <div class="chart-card-header px-5 py-3.5 flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-1 h-5 rounded-full bg-brand"></span>
+            <h2 class="text-base font-bold text-brand">Radar des moyennes</h2>
+          </div>
+          <button onclick="openChartFullscreen('radar')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold transition" title="Agrandir le graphique">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+            <span>Agrandir</span>
+          </button>
+        </div>
+        <div class="p-4 sm:p-5 flex-1 flex flex-col">
+          <!-- Légende personnalisée -->
+          <div class="flex flex-wrap items-center justify-center gap-4 mb-3 bg-white border border-slate-200 rounded-xl px-4 py-2 self-center shadow-xs text-xs font-medium text-slate-700">
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-0.5 bg-coral inline-block relative">
+                <span class="w-2.5 h-2.5 rounded-full bg-coral inline-block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></span>
+              </span>
+              <span>Moyennes de l'élève</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-[1.5px] bg-slate-900 inline-block relative">
+                <span class="w-2 h-2 bg-slate-900 rotate-45 inline-block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></span>
+              </span>
+              <span>Moyennes de la classe</span>
+            </div>
+          </div>
+          <div class="chart-container h-[340px] sm:h-[380px]">
+            <canvas id="radarChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Gestion des matières, sous-matières et notes -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Détail des matières et des notes</h2>
+          <p class="text-xs text-slate-500">Modifiez n'importe quelle valeur directement en ligne : les moyennes et graphiques se mettent à jour instantanément.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setAllSubjectsCollapsed(false)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">
+            <span>Tout déplier</span>
+          </button>
+          <button onclick="setAllSubjectsCollapsed(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">
+            <span>Tout réduire</span>
+          </button>
+          <button onclick="addSubject()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand hover:bg-[#15356d] text-white text-sm font-semibold transition shadow-xs">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span>Ajouter une matière</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Conteneur dynamique des matières -->
+      <div id="subjectsContainer" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'bulletin_notes_app_v1';
+
+    // Générateur d'identifiant unique
+    function uid() {
+      return 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    }
+
+    // Données par défaut exactes pour "Nael"
+    function createDefaultData() {
+      return {
+        activeStudentId: 'nael',
+        students: [
+          {
+            id: 'nael',
+            name: 'Nael',
+            subjects: [
+              {
+                id: uid(),
+                name: 'EDUCATION MUSICALE',
+                coef: 1,
+                min: 7,
+                max: 19,
+                grades: [
+                  { id: uid(), label: 'Note 1', coef: 1, value: 8, outOf: 10, classAvg: 8.8 },
+                  { id: uid(), label: 'Note 2', coef: 1, value: 6, outOf: 10, classAvg: 7.6 }
+                ],
+                subSubjects: []
+              },
+              {
+                id: uid(),
+                name: 'ART PLASTIQUE',
+                coef: 1,
+                min: 12,
+                max: 19.5,
+                grades: [
+                  { id: uid(), label: 'Note 1', coef: 1, value: 9.75, outOf: 10, classAvg: 9.35 },
+                  { id: uid(), label: 'Note 2', coef: 1, value: 2.75, outOf: 5, classAvg: 3.88 },
+                  { id: uid(), label: 'Note 3', coef: 1, value: 6, outOf: 10, classAvg: 8.74 }
+                ],
+                subSubjects: []
+              },
+              {
+                id: uid(),
+                name: 'SCIENCES',
+                coef: 1,
+                min: 6.2,
+                max: 16.5,
+                grades: [
+                  { id: uid(), label: 'Note 1', coef: 1, value: 9, outOf: 14, classAvg: 11.08 },
+                  { id: uid(), label: 'Note 2', coef: 1, value: 6.75, outOf: 13, classAvg: 7.52 },
+                  { id: uid(), label: 'Note 3', coef: 1, value: 6.5, outOf: 8, classAvg: 5.31 }
+                ],
+                subSubjects: []
+              },
+              {
+                id: uid(),
+                name: 'ANGLAIS',
+                coef: 1,
+                min: 9,
+                max: 17.2,
+                grades: [],
+                subSubjects: [
+                  {
+                    id: uid(),
+                    name: 'Compréhension orale',
+                    coef: 1,
+                    min: 4.2,
+                    max: 16.9,
+                    grades: [
+                      { id: uid(), label: 'Note 1', coef: 1, value: 6, outOf: 10, classAvg: 6.02 },
+                      { id: uid(), label: 'Note 2', coef: 0.25, value: 2.5, outOf: 5, classAvg: 2.64 }
+                    ]
+                  },
+                  {
+                    id: uid(),
+                    name: 'Expression écrite',
+                    coef: 1,
+                    min: 2.3,
+                    max: 18.1,
+                    grades: [
+                      { id: uid(), label: 'Note 1', coef: 1, value: 15.5, outOf: 20, classAvg: 14.39 },
+                      { id: uid(), label: 'Note 2', coef: 1, value: 16.25, outOf: 25, classAvg: 17.25 },
+                      { id: uid(), label: 'Note 3', coef: 1, value: 7, outOf: 10, classAvg: 7.94 },
+                      { id: uid(), label: 'Note 4', coef: 1, value: 6.75, outOf: 10, classAvg: 7.76 },
+                      { id: uid(), label: 'Note 5', coef: 1, value: 12, outOf: 20, classAvg: 13.56 },
+                      { id: uid(), label: 'Note 6', coef: 1, value: 8.5, outOf: 10, classAvg: 8.13 }
+                    ]
+                  },
+                  {
+                    id: uid(),
+                    name: 'Expression orale',
+                    coef: 1,
+                    min: 14,
+                    max: 20,
+                    grades: [
+                      { id: uid(), label: 'Note 1', coef: 0.25, value: 3, outOf: 5, classAvg: 3.73 },
+                      { id: uid(), label: 'Note 2', coef: 0.25, value: 4, outOf: 5, classAvg: 3.9 }
+                    ]
+                  }
+                ]
+              },
+              {
+                id: uid(),
+                name: 'HISTOIRE-GEOGRAPHIE',
+                coef: 1,
+                min: 5.3,
+                max: 18.2,
+                grades: [
+                  { id: uid(), label: 'Note 1', coef: 0.5, value: 10, outOf: 12, classAvg: 10.56 },
+                  { id: uid(), label: 'Note 2', coef: 1, value: 5.5, outOf: 20, classAvg: 6.79 },
+                  { id: uid(), label: 'Note 3', coef: 1, value: 9.5, outOf: 21, classAvg: 11.04 },
+                  { id: uid(), label: 'Note 4', coef: 1, value: 6, outOf: 10, classAvg: 5.85 },
+                  { id: uid(), label: 'Note 5', coef: 1, value: 5, outOf: 20, classAvg: 8.67 },
+                  { id: uid(), label: 'Note 6', coef: 1, value: 7, outOf: 20, classAvg: 12.13 }
+                ],
+                subSubjects: []
+              },
+              {
+                id: uid(),
+                name: 'MATHEMATIQUES',
+                coef: 1,
+                min: 3.5,
+                max: 19.2,
+                grades: [
+                  { id: uid(), label: 'Note 1', coef: 1, value: 23, outOf: 29, classAvg: 19.83 },
+                  { id: uid(), label: 'Note 2', coef: 1, value: 6.5, outOf: 10, classAvg: 5.78 },
+                  { id: uid(), label: 'Note 3', coef: 1, value: 7.5, outOf: 20, classAvg: 11.85 },
+                  { id: uid(), label: 'Note 4', coef: 1, value: 4, outOf: 14, classAvg: 8.34 },
+                  { id: uid(), label: 'Note 5', coef: 1, value: 9, outOf: 15, classAvg: 11.08 },
+                  { id: uid(), label: 'Note 6', coef: 1, value: 5, outOf: 10, classAvg: 7.92 }
+                ],
+                subSubjects: []
+              },
+              {
+                id: uid(),
+                name: 'FRANCAIS',
+                coef: 1,
+                min: 6.1,
+                max: 17.2,
+                grades: [
+                  { id: uid(), label: 'Note 1', coef: 1, value: 14, outOf: 20, classAvg: 11.63 }
+                ],
+                subSubjects: []
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    let appData = loadData();
+    let barChartInstance = null;
+    let radarChartInstance = null;
+    let fullscreenChartInstance = null;
+    let currentFullscreenChartType = null;
+    let lastChartData = { labels: [], studentData: [], classData: [], minMaxData: [], trends: [] };
+
+    // Calcul de la tendance récente d'une matière (Note 1 vs note précédente par rapport à la classe)
+    function computeSubjectTrend(subject) {
+      let gradesList = [];
+      if (subject.subSubjects && subject.subSubjects.length > 0) {
+        // Pour une matière avec sous-matières, on prend la moyenne de la tendance de chaque sous-matière
+        let deltas = [];
+        for (const sub of subject.subSubjects) {
+          const d = getGradesRecentDelta(sub.grades || []);
+          if (d !== null) deltas.push(d);
+        }
+        if (deltas.length === 0) return null;
+        return deltas.reduce((a, b) => a + b, 0) / deltas.length;
+      } else {
+        return getGradesRecentDelta(subject.grades || []);
+      }
+    }
+
+    function getGradesRecentDelta(grades) {
+      if (!grades || grades.length < 2) return null;
+      const g1 = getGradeGap(grades[0]);
+      const g2 = getGradeGap(grades[1]);
+      if (g1 === null || g2 === null) return null;
+      return g1 - g2;
+    }
+
+    function getTrendArrowPlugin(type) {
+      return {
+        id: 'trendArrowPlugin_' + type,
+        afterDatasetsDraw(chart) {
+          const trends = lastChartData.trends || [];
+          const { ctx } = chart;
+          ctx.save();
+          ctx.font = 'bold 14px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          const meta = chart.getDatasetMeta(0); // dataset 0 = Moyennes de l'élève
+          if (!meta || !meta.data) {
+            ctx.restore();
+            return;
+          }
+
+          meta.data.forEach((point, i) => {
+            const delta = trends[i];
+            if (delta === null || delta === undefined || isNaN(delta)) return;
+
+            let arrow = '→';
+            let color = '#64748b';
+            if (delta > 0.01) {
+              arrow = '↗';
+              color = '#059669'; // vert
+            } else if (delta < -0.01) {
+              arrow = '↘';
+              color = '#dc2626'; // rouge
+            }
+
+            const x = point.x;
+            const y = type === 'bar' ? point.y - 16 : point.y - 14;
+
+            // Petit halo blanc pour la lisibilité
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+            ctx.strokeText(arrow, x, y);
+            ctx.fillStyle = color;
+            ctx.fillText(arrow, x, y);
+          });
+          ctx.restore();
+        }
+      };
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.students) && parsed.students.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error('Erreur de chargement localStorage:', e);
+      }
+      return createDefaultData();
+    }
+
+    function saveData(silent = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        if (!silent) showToast('Données sauvegardées avec succès.', 'success');
+      } catch (e) {
+        console.error('Erreur de sauvegarde localStorage:', e);
+        showToast('Impossible de sauvegarder dans le navigateur.', 'error');
+      }
+    }
+
+    function manualSave() {
+      saveData(false);
+    }
+
+    function getActiveStudent() {
+      let s = appData.students.find(st => st.id === appData.activeStudentId);
+      if (!s && appData.students.length > 0) {
+        s = appData.students[0];
+        appData.activeStudentId = s.id;
+      }
+      return s;
+    }
+
+    // Calcul de la moyenne pondérée sur 20 pour une liste de notes
+    function computeGradesAverage(grades) {
+      let sumStudent = 0, sumClass = 0, sumCoefStudent = 0, sumCoefClass = 0;
+      for (const g of grades) {
+        const coef = parseFloat(g.coef);
+        const outOf = parseFloat(g.outOf);
+        const val = parseFloat(g.value);
+        const cls = parseFloat(g.classAvg);
+        if (isNaN(coef) || coef <= 0 || isNaN(outOf) || outOf <= 0) continue;
+
+        if (!isNaN(val)) {
+          sumStudent += (val / outOf) * 20 * coef;
+          sumCoefStudent += coef;
+        }
+        if (!isNaN(cls)) {
+          sumClass += (cls / outOf) * 20 * coef;
+          sumCoefClass += coef;
+        }
+      }
+      return {
+        student: sumCoefStudent > 0 ? sumStudent / sumCoefStudent : null,
+        classAvg: sumCoefClass > 0 ? sumClass / sumCoefClass : null
+      };
+    }
+
+    // Calcul de la moyenne d'une matière (avec ou sans sous-matières)
+    function computeSubjectAverage(subject) {
+      if (subject.subSubjects && subject.subSubjects.length > 0) {
+        let sumStudent = 0, sumClass = 0, sumCoefStudent = 0, sumCoefClass = 0;
+        for (const sub of subject.subSubjects) {
+          const res = computeGradesAverage(sub.grades || []);
+          const subCoef = parseFloat(sub.coef) > 0 ? parseFloat(sub.coef) : 1;
+          if (res.student !== null) {
+            sumStudent += res.student * subCoef;
+            sumCoefStudent += subCoef;
+          }
+          if (res.classAvg !== null) {
+            sumClass += res.classAvg * subCoef;
+            sumCoefClass += subCoef;
+          }
+        }
+        return {
+          student: sumCoefStudent > 0 ? sumStudent / sumCoefStudent : null,
+          classAvg: sumCoefClass > 0 ? sumClass / sumCoefClass : null
+        };
+      }
+      return computeGradesAverage(subject.grades || []);
+    }
+
+    function fmt(num, digits = 2) {
+      if (num === null || num === undefined || isNaN(num)) return '--';
+      return num.toFixed(digits).replace('.', ',');
+    }
+
+    // Toast notification
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-red-600 text-white',
+        info: 'bg-brand text-white'
+      };
+      el.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-2 pointer-events-auto`;
+      el.textContent = message;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    // Modale générique
+    function openModal({ title, bodyHtml, actionsHtml }) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('modalActions').innerHTML = actionsHtml;
+      const overlay = document.getElementById('modalOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modalOverlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    // Gestion élèves
+    function renderStudentSelect() {
+      const sel = document.getElementById('studentSelect');
+      sel.innerHTML = appData.students.map(s =>
+        `<option value="${s.id}" ${s.id === appData.activeStudentId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
+      ).join('');
+    }
+
+    function onStudentChange(studentId) {
+      appData.activeStudentId = studentId;
+      saveData(true);
+      renderAll();
+    }
+
+    function openAddStudentModal() {
+      openModal({
+        title: 'Ajouter un nouvel élève',
+        bodyHtml: `
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5" for="newStudentNameInput">Nom de l'élève</label>
+          <input id="newStudentNameInput" type="text" placeholder="Ex : Léa, Lucas..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm smooth-input" />
+          <label class="flex items-center gap-2 mt-3 text-xs text-slate-600 cursor-pointer">
+            <input id="copyStructureCheckbox" type="checkbox" checked class="rounded border-slate-300 text-brand">
+            <span>Pré-remplir avec la structure des matières de l'élève actuel (notes vides)</span>
+          </label>
+        `,
+        actionsHtml: `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50">Annuler</button>
+          <button onclick="confirmAddStudent()" class="px-4 py-2 rounded-xl bg-brand text-white text-sm font-semibold hover:bg-[#15356d]">Créer</button>
+        `
+      });
+      setTimeout(() => document.getElementById('newStudentNameInput')?.focus(), 50);
+    }
+
+    function confirmAddStudent() {
+      const input = document.getElementById('newStudentNameInput');
+      const name = (input?.value || '').trim();
+      if (!name) {
+        showToast('Veuillez saisir un nom d’élève.', 'error');
+        return;
+      }
+      const copyStruct = document.getElementById('copyStructureCheckbox')?.checked;
+      const current = getActiveStudent();
+      let subjects = [];
+      if (copyStruct && current) {
+        subjects = current.subjects.map(subj => ({
+          id: uid(),
+          name: subj.name,
+          coef: subj.coef,
+          min: subj.min,
+          max: subj.max,
+          grades: [],
+          subSubjects: (subj.subSubjects || []).map(ss => ({
+            id: uid(),
+            name: ss.name,
+            coef: ss.coef,
+            min: ss.min,
+            max: ss.max,
+            grades: []
+          }))
+        }));
+      }
+      const newStudent = { id: uid(), name, subjects };
+      appData.students.push(newStudent);
+      appData.activeStudentId = newStudent.id;
+      saveData(true);
+      closeModal();
+      renderAll();
+      showToast(`Élève « ${name} » ajouté !`, 'success');
+    }
+
+    function openDeleteStudentModal() {
+      const student = getActiveStudent();
+      if (!student) return;
+      if (appData.students.length <= 1) {
+        showToast('Impossible de supprimer le dernier élève.', 'error');
+        return;
+      }
+      openModal({
+        title: 'Supprimer l’élève',
+        bodyHtml: `<p>Voulez-vous vraiment supprimer l’élève <strong>${escapeHtml(student.name)}</strong> ainsi que toutes ses notes ?</p>`,
+        actionsHtml: `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50">Annuler</button>
+          <button onclick="confirmDeleteStudent()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700">Supprimer</button>
+        `
+      });
+    }
+
+    function confirmDeleteStudent() {
+      const student = getActiveStudent();
+      appData.students = appData.students.filter(s => s.id !== student.id);
+      appData.activeStudentId = appData.students[0].id;
+      saveData(true);
+      closeModal();
+      renderAll();
+      showToast(`Élève « ${student.name} » supprimé.`, 'info');
+    }
+
+    // Export / Import JSON
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bulletin_notes_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Export JSON téléchargé.', 'success');
+    }
+
+    function triggerImportJSON() {
+      document.getElementById('jsonFileInput').click();
+    }
+
+    function handleImportJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.students) || parsed.students.length === 0) {
+            throw new Error('Format JSON invalide');
+          }
+          appData = parsed;
+          if (!appData.activeStudentId) appData.activeStudentId = appData.students[0].id;
+          saveData(true);
+          renderAll();
+          showToast('Données importées avec succès !', 'success');
+        } catch (err) {
+          showToast('Erreur : fichier JSON invalide.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // Actions Matières / Sous-matières / Notes
+    function toggleSubjectCollapse(subjectId) {
+      const student = getActiveStudent();
+      const subj = student?.subjects.find(s => s.id === subjectId);
+      if (!subj) return;
+      subj.collapsed = !subj.collapsed;
+      saveData(true);
+      renderSubjects();
+    }
+
+    function setAllSubjectsCollapsed(collapsed) {
+      const student = getActiveStudent();
+      if (!student) return;
+      student.subjects.forEach(s => { s.collapsed = collapsed; });
+      saveData(true);
+      renderSubjects();
+    }
+
+    function addSubject() {
+      const student = getActiveStudent();
+      if (!student) return;
+      student.subjects.push({
+        id: uid(),
+        name: 'NOUVELLE MATIERE',
+        coef: 1,
+        min: 5,
+        max: 18,
+        grades: [],
+        subSubjects: []
+      });
+      saveData(true);
+      renderAll();
+      showToast('Nouvelle matière ajoutée.', 'success');
+    }
+
+    function deleteSubject(subjectId) {
+      const student = getActiveStudent();
+      const subj = student.subjects.find(s => s.id === subjectId);
+      if (!subj) return;
+      openModal({
+        title: 'Supprimer la matière',
+        bodyHtml: `<p>Supprimer <strong>${escapeHtml(subj.name)}</strong> et toutes ses notes / sous-matières ?</p>`,
+        actionsHtml: `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50">Annuler</button>
+          <button onclick="confirmDeleteSubject('${subjectId}')" class="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700">Supprimer</button>
+        `
+      });
+    }
+
+    function confirmDeleteSubject(subjectId) {
+      const student = getActiveStudent();
+      student.subjects = student.subjects.filter(s => s.id !== subjectId);
+      saveData(true);
+      closeModal();
+      renderAll();
+    }
+
+    function updateSubjectField(subjectId, field, value) {
+      const student = getActiveStudent();
+      const subj = student.subjects.find(s => s.id === subjectId);
+      if (!subj) return;
+      if (field === 'name') {
+        subj.name = value;
+      } else {
+        subj[field] = value === '' ? '' : parseFloat(value);
+      }
+      saveData(true);
+      updateKPIsAndCharts();
+    }
+
+    function addSubSubject(subjectId) {
+      const student = getActiveStudent();
+      const subj = student.subjects.find(s => s.id === subjectId);
+      if (!subj) return;
+      if (!subj.subSubjects) subj.subSubjects = [];
+      subj.subSubjects.push({
+        id: uid(),
+        name: 'Nouvelle sous-matière',
+        coef: 1,
+        min: 5,
+        max: 18,
+        grades: []
+      });
+      saveData(true);
+      renderAll();
+      showToast('Sous-matière ajoutée.', 'success');
+    }
+
+    function deleteSubSubject(subjectId, subId) {
+      const student = getActiveStudent();
+      const subj = student.subjects.find(s => s.id === subjectId);
+      if (!subj) return;
+      subj.subSubjects = subj.subSubjects.filter(ss => ss.id !== subId);
+      saveData(true);
+      renderAll();
+    }
+
+    function updateSubSubjectField(subjectId, subId, field, value) {
+      const student = getActiveStudent();
+      const subj = student.subjects.find(s => s.id === subjectId);
+      const sub = subj?.subSubjects.find(ss => ss.id === subId);
+      if (!sub) return;
+      if (field === 'name') {
+        sub.name = value;
+      } else {
+        sub[field] = value === '' ? '' : parseFloat(value);
+      }
+      saveData(true);
+      refreshBadgesAndCharts();
+    }
+
+    function addGrade(subjectId, subId = null) {
+      const student = getActiveStudent();
+      const subj = student.subjects.find(s => s.id === subjectId);
+      if (!subj) return;
+      const targetList = subId ? subj.subSubjects.find(ss => ss.id === subId)?.grades : subj.grades;
+      if (!targetList) return;
+      targetList.unshift({
+        id: uid(),
+        label: 'Note 1',
+        coef: 1,
+        value: 10,
+        outOf: 20,
+        classAvg: 10
+      });
+      // Renumérote automatiquement les libellés par défaut ("Note 1", "Note 2", ...)
+      targetList.forEach((g, idx) => {
+        if (/^Note\s+\d+$/i.test((g.label || '').trim())) {
+          g.label = `Note ${idx + 1}`;
+        }
+      });
+      saveData(true);
+      renderAll();
+    }
+
+    function deleteGrade(subjectId, subId, gradeId) {
+      const student = getActiveStudent();
+      const subj = student.subjects.find(s => s.id === subjectId);
+      if (!subj) return;
+      if (subId) {
+        const sub = subj.subSubjects.find(ss => ss.id === subId);
+        if (sub) {
+          sub.grades = sub.grades.filter(g => g.id !== gradeId);
+          sub.grades.forEach((g, idx) => {
+            if (/^Note\s+\d+$/i.test((g.label || '').trim())) {
+              g.label = `Note ${idx + 1}`;
+            }
+          });
+        }
+      } else {
+        subj.grades = subj.grades.filter(g => g.id !== gradeId);
+        subj.grades.forEach((g, idx) => {
+          if (/^Note\s+\d+$/i.test((g.label || '').trim())) {
+            g.label = `Note ${idx + 1}`;
+          }
+        });
+      }
+      saveData(true);
+      renderAll();
+    }
+
+    function updateGradeField(subjectId, subId, gradeId, field, value) {
+      const student = getActiveStudent();
+      const subj = student.subjects.find(s => s.id === subjectId);
+      if (!subj) return;
+      const list = subId ? subj.subSubjects.find(ss => ss.id === subId)?.grades : subj.grades;
+      const g = list?.find(item => item.id === gradeId);
+      if (!g) return;
+      if (field === 'label') {
+        g.label = value;
+      } else {
+        g[field] = value === '' ? '' : parseFloat(value);
+      }
+      saveData(true);
+      // Mise à jour ciblée du /20 de la note sans perdre le focus
+      const per20El = document.getElementById(`per20_${gradeId}`);
+      if (per20El) {
+        const outOf = parseFloat(g.outOf);
+        const val = parseFloat(g.value);
+        per20El.textContent = (!isNaN(val) && !isNaN(outOf) && outOf > 0) ? fmt((val / outOf) * 20) : '--';
+      }
+      refreshBadgesAndCharts();
+    }
+
+    function refreshBadgesAndCharts() {
+      const student = getActiveStudent();
+      if (!student) return;
+      for (const subj of student.subjects) {
+        const avg = computeSubjectAverage(subj);
+        const elS = document.getElementById(`subjAvgStudent_${subj.id}`);
+        const elC = document.getElementById(`subjAvgClass_${subj.id}`);
+        if (elS) elS.textContent = fmt(avg.student);
+        if (elC) elC.textContent = fmt(avg.classAvg);
+        const evoBadge = document.getElementById(`subjEvo_${subj.id}`);
+        if (evoBadge && (!subj.subSubjects || subj.subSubjects.length === 0)) {
+          evoBadge.innerHTML = getGlobalEvolutionBadgeHtml(subj.grades || []);
+        }
+        if (!subj.subSubjects || subj.subSubjects.length === 0) {
+          updateGradeEvolutionCells(subj.grades || []);
+        }
+        for (const sub of (subj.subSubjects || [])) {
+          const sAvg = computeGradesAverage(sub.grades || []);
+          const elSS = document.getElementById(`subAvgStudent_${sub.id}`);
+          const elSC = document.getElementById(`subAvgClass_${sub.id}`);
+          if (elSS) elSS.textContent = fmt(sAvg.student);
+          if (elSC) elSC.textContent = fmt(sAvg.classAvg);
+          const subEvo = document.getElementById(`subEvo_${sub.id}`);
+          if (subEvo) subEvo.innerHTML = getGlobalEvolutionBadgeHtml(sub.grades || []);
+          updateGradeEvolutionCells(sub.grades || []);
+        }
+      }
+      updateKPIsAndCharts();
+    }
+
+    // Calcul de l'écart relatif sur 20 par rapport à la moyenne de la classe
+    function getGradeGap(g) {
+      const outOf = parseFloat(g.outOf);
+      const val = parseFloat(g.value);
+      const cls = parseFloat(g.classAvg);
+      if (isNaN(outOf) || outOf <= 0 || isNaN(val) || isNaN(cls)) return null;
+      return ((val - cls) / outOf) * 20;
+    }
+
+    function getEvolutionArrowHtml(currentGap, previousGap) {
+      if (currentGap === null || previousGap === null) {
+        return `<span class="text-slate-300 text-xs" title="Pas d'évolution calculable">—</span>`;
+      }
+      const delta = currentGap - previousGap;
+      const curStr = (currentGap > 0 ? '+' : '') + fmt(currentGap, 2);
+      const prevStr = (previousGap > 0 ? '+' : '') + fmt(previousGap, 2);
+      const deltaStr = (delta > 0 ? '+' : '') + fmt(delta, 2);
+      if (delta > 0.01) {
+        return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 font-bold text-sm cursor-help" title="Progression : écart ${curStr} vs ${prevStr} (${deltaStr} pts par rapport à la classe)">↗</span>`;
+      }
+      if (delta < -0.01) {
+        return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-50 text-red-600 font-bold text-sm cursor-help" title="Baisse : écart ${curStr} vs ${prevStr} (${deltaStr} pts par rapport à la classe)">↘</span>`;
+      }
+      return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-slate-500 font-bold text-sm cursor-help" title="Stable : écart ${curStr} vs ${prevStr} par rapport à la classe">→</span>`;
+    }
+
+    function getGlobalEvolutionBadgeHtml(grades) {
+      if (!grades || grades.length < 2) return '';
+      const newestGap = getGradeGap(grades[0]);
+      const oldestGap = getGradeGap(grades[grades.length - 1]);
+      if (newestGap === null || oldestGap === null) return '';
+      const delta = newestGap - oldestGap;
+      const deltaStr = (delta > 0 ? '+' : '') + fmt(delta, 2);
+      if (delta > 0.01) {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-xs cursor-help" title="Évolution globale (Note 1 vs Note ${grades.length}) : ${deltaStr} pts par rapport à la classe">↗ ${deltaStr}</span>`;
+      }
+      if (delta < -0.01) {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-red-700 font-bold text-xs cursor-help" title="Évolution globale (Note 1 vs Note ${grades.length}) : ${deltaStr} pts par rapport à la classe">↘ ${deltaStr}</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 font-bold text-xs cursor-help" title="Évolution globale stable par rapport à la classe">→ 0,00</span>`;
+    }
+
+    function updateGradeEvolutionCells(grades) {
+      for (let i = 0; i < grades.length; i++) {
+        const el = document.getElementById(`evo_${grades[i].id}`);
+        if (!el) continue;
+        if (i === grades.length - 1) {
+          el.innerHTML = `<span class="text-slate-300 text-xs" title="Note la plus ancienne">—</span>`;
+        } else {
+          el.innerHTML = getEvolutionArrowHtml(getGradeGap(grades[i]), getGradeGap(grades[i + 1]));
+        }
+      }
+    }
+
+    // Sécurité HTML
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Rendu du tableau de notes (utilisé pour matières directes et sous-matières)
+    function renderGradesTable(subjectId, subId, grades) {
+      const subIdArg = subId ? `'${subId}'` : 'null';
+      if (!grades || grades.length === 0) {
+        return `<p class="text-xs italic text-slate-400 py-2">Aucune note saisie pour le moment.</p>`;
+      }
+      const rows = grades.map((g, idx) => {
+        const outOf = parseFloat(g.outOf);
+        const val = parseFloat(g.value);
+        const per20 = (!isNaN(val) && !isNaN(outOf) && outOf > 0) ? fmt((val / outOf) * 20) : '--';
+        const evoHtml = (idx < grades.length - 1)
+          ? getEvolutionArrowHtml(getGradeGap(g), getGradeGap(grades[idx + 1]))
+          : `<span class="text-slate-300 text-xs" title="Note la plus ancienne">—</span>`;
+        return `
+          <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50/70 transition">
+            <td class="py-2 pr-1.5 w-24">
+              <input type="text" value="${escapeHtml(g.label)}"
+                oninput="updateGradeField('${subjectId}', ${subIdArg}, '${g.id}', 'label', this.value)"
+                class="w-20 sm:w-24 px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs smooth-input" />
+            </td>
+            <td class="py-2 px-1.5">
+              <input type="number" step="0.25" min="0" value="${g.coef}"
+                oninput="updateGradeField('${subjectId}', ${subIdArg}, '${g.id}', 'coef', this.value)"
+                class="w-16 px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm text-center smooth-input" />
+            </td>
+            <td class="py-2 px-1.5">
+              <input type="number" step="0.25" min="0" value="${g.value}"
+                oninput="updateGradeField('${subjectId}', ${subIdArg}, '${g.id}', 'value', this.value)"
+                class="w-20 px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-brand text-center smooth-input" />
+            </td>
+            <td class="py-2 px-1.5">
+              <input type="number" step="0.5" min="0.5" value="${g.outOf}"
+                oninput="updateGradeField('${subjectId}', ${subIdArg}, '${g.id}', 'outOf', this.value)"
+                class="w-16 px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm text-center smooth-input" />
+            </td>
+            <td class="py-2 px-1.5 text-center">
+              <span id="per20_${g.id}" class="inline-block min-w-[46px] px-2 py-1 rounded-md bg-slate-100 text-xs font-semibold text-slate-700">${per20}</span>
+            </td>
+            <td class="py-2 px-1.5">
+              <input type="number" step="0.01" min="0" value="${g.classAvg}"
+                oninput="updateGradeField('${subjectId}', ${subIdArg}, '${g.id}', 'classAvg', this.value)"
+                title="Moyenne de la classe sur ${outOf || '?'}"
+                class="w-20 px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm text-center smooth-input" />
+            </td>
+            <td class="py-2 px-1.5 text-center" id="evo_${g.id}">
+              ${evoHtml}
+            </td>
+            <td class="py-2 pl-1.5 text-right">
+              <button onclick="deleteGrade('${subjectId}', ${subIdArg}, '${g.id}')" title="Supprimer la note" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 border-b border-slate-200">
+                <th class="pb-2 pr-1.5 w-24">Note</th>
+                <th class="pb-2 px-1.5 text-center">Coef</th>
+                <th class="pb-2 px-1.5 text-center">Note</th>
+                <th class="pb-2 px-1.5 text-center">Sur</th>
+                <th class="pb-2 px-1.5 text-center">/20</th>
+                <th class="pb-2 px-1.5 text-center" title="Saisie sur le même barème que la colonne « Sur » (convertie automatiquement sur 20)">Moy. classe (sur « Sur »)</th>
+                <th class="pb-2 px-1.5 text-center" title="Évolution par rapport à la moyenne de la classe (Note 1 = plus récente)">Évol.</th>
+                <th class="pb-2 pl-1.5"></th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // Rendu de toutes les matières
+    function renderSubjects() {
+      const container = document.getElementById('subjectsContainer');
+      const student = getActiveStudent();
+      if (!student || student.subjects.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-10 text-center border border-dashed border-slate-300 text-slate-500">
+            <p class="font-medium">Aucune matière pour cet élève.</p>
+            <p class="text-xs mt-1">Cliquez sur « + Ajouter une matière » pour commencer.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = student.subjects.map(subj => {
+        const avg = computeSubjectAverage(subj);
+        const hasSubs = subj.subSubjects && subj.subSubjects.length > 0;
+        const isCollapsed = !!subj.collapsed;
+
+        const subSubjectsHtml = hasSubs ? `
+          <div class="space-y-3 mt-3">
+            ${subj.subSubjects.map(sub => {
+              const sAvg = computeGradesAverage(sub.grades || []);
+              return `
+                <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 sm:p-4">
+                  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 mb-3">
+                    <div class="flex flex-wrap items-center gap-2 flex-1">
+                      <span class="w-1.5 h-5 rounded-full bg-skybar"></span>
+                      <input type="text" value="${escapeHtml(sub.name)}"
+                        oninput="updateSubSubjectField('${subj.id}', '${sub.id}', 'name', this.value)"
+                        class="font-semibold text-sm text-slate-800 px-2.5 py-1 rounded-lg border border-transparent hover:border-slate-300 bg-transparent smooth-input flex-1 min-w-[160px]" />
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <label class="flex items-center gap-1 text-slate-500">Coef
+                        <input type="number" step="0.25" min="0.1" value="${sub.coef}"
+                          oninput="updateSubSubjectField('${subj.id}', '${sub.id}', 'coef', this.value)"
+                          class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 bg-white text-center smooth-input" />
+                      </label>
+                      <label class="flex items-center gap-1 text-slate-500">Min
+                        <input type="number" step="0.1" value="${sub.min}"
+                          oninput="updateSubSubjectField('${subj.id}', '${sub.id}', 'min', this.value)"
+                          class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 bg-white text-center smooth-input" />
+                      </label>
+                      <label class="flex items-center gap-1 text-slate-500">Max
+                        <input type="number" step="0.1" value="${sub.max}"
+                          oninput="updateSubSubjectField('${subj.id}', '${sub.id}', 'max', this.value)"
+                          class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 bg-white text-center smooth-input" />
+                      </label>
+                      <span class="avg-badge px-2.5 py-1 rounded-lg font-bold" title="Moyenne élève /20">Élève : <span id="subAvgStudent_${sub.id}">${fmt(sAvg.student)}</span></span>
+                      <span class="bg-white border border-slate-200 px-2.5 py-1 rounded-lg font-semibold text-slate-700" title="Moyenne classe /20">Classe : <span id="subAvgClass_${sub.id}">${fmt(sAvg.classAvg)}</span></span>
+                      <span id="subEvo_${sub.id}">${getGlobalEvolutionBadgeHtml(sub.grades || [])}</span>
+                      <button onclick="addGrade('${subj.id}', '${sub.id}')" class="px-2.5 py-1 rounded-lg bg-brand/10 text-brand hover:bg-brand/20 font-semibold transition">+ Note</button>
+                      <button onclick="deleteSubSubject('${subj.id}', '${sub.id}')" title="Supprimer la sous-matière" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  ${renderGradesTable(subj.id, sub.id, sub.grades)}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+
+        return `
+          <div class="bg-white rounded-2xl card-shadow border border-slate-200/80 overflow-hidden">
+            <!-- En-tête de la matière (sur une seule ligne sur grand écran) -->
+            <div class="px-3.5 sm:px-4 py-2.5 bg-slate-50 ${isCollapsed ? '' : 'border-b border-slate-200'} flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 overflow-x-auto">
+              <div class="flex items-center gap-1.5 min-w-0 xl:flex-1">
+                <button onclick="toggleSubjectCollapse('${subj.id}')" title="${isCollapsed ? 'Déplier la matière' : 'Réduire la matière'}" class="p-1 rounded-lg text-slate-500 hover:text-brand hover:bg-slate-200/70 transition shrink-0" aria-expanded="${!isCollapsed}">
+                  <svg class="w-4 h-4 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : 'rotate-0'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                  </svg>
+                </button>
+                <span class="w-1.5 h-5 rounded-full bg-brand shrink-0"></span>
+                <input type="text" value="${escapeHtml(subj.name)}"
+                  oninput="updateSubjectField('${subj.id}', 'name', this.value)"
+                  class="text-sm font-bold text-brand uppercase tracking-tight bg-transparent px-1.5 py-1 rounded-lg border border-transparent hover:border-slate-300 smooth-input w-full min-w-[140px] max-w-[230px]" />
+              </div>
+
+              <div class="flex flex-wrap xl:flex-nowrap items-center gap-1.5 text-xs shrink-0">
+                <label class="flex items-center gap-1 text-slate-600 font-medium whitespace-nowrap">Coef
+                  <input type="number" step="0.25" min="0.1" value="${subj.coef}"
+                    oninput="updateSubjectField('${subj.id}', 'coef', this.value)"
+                    class="w-12 px-1.5 py-1 rounded-lg border border-slate-200 bg-white text-center smooth-input" />
+                </label>
+                <label class="flex items-center gap-1 text-slate-600 font-medium whitespace-nowrap">Min
+                  <input type="number" step="0.1" value="${subj.min}"
+                    oninput="updateSubjectField('${subj.id}', 'min', this.value)"
+                    class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 bg-white text-center smooth-input" />
+                </label>
+                <label class="flex items-center gap-1 text-slate-600 font-medium whitespace-nowrap">Max
+                  <input type="number" step="0.1" value="${subj.max}"
+                    oninput="updateSubjectField('${subj.id}', 'max', this.value)"
+                    class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 bg-white text-center smooth-input" />
+                </label>
+
+                <!-- Badges moyennes (jaune Excel pour l'élève) -->
+                <span class="avg-badge px-2 py-1 rounded-lg text-xs font-extrabold whitespace-nowrap">
+                  Élève : <span id="subjAvgStudent_${subj.id}">${fmt(avg.student)}</span>
+                </span>
+                <span class="bg-white border border-slate-300 px-2 py-1 rounded-lg text-xs font-bold text-slate-700 whitespace-nowrap">
+                  Classe : <span id="subjAvgClass_${subj.id}">${fmt(avg.classAvg)}</span>
+                </span>
+                ${!hasSubs ? `<span id="subjEvo_${subj.id}" class="whitespace-nowrap">${getGlobalEvolutionBadgeHtml(subj.grades || [])}</span>` : ''}
+
+                <button onclick="addSubSubject('${subj.id}')" class="px-2 py-1 rounded-lg border border-brand/30 bg-white hover:bg-blue-50 text-brand font-semibold transition whitespace-nowrap">
+                  + Sous-matière
+                </button>
+                ${!hasSubs ? `
+                  <button onclick="addGrade('${subj.id}', null)" class="px-2 py-1 rounded-lg bg-brand hover:bg-[#15356d] text-white font-semibold transition whitespace-nowrap">
+                    + Note
+                  </button>
+                ` : ''}
+                <button onclick="deleteSubject('${subj.id}')" title="Supprimer la matière" class="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Corps : soit sous-matières, soit notes directes -->
+            <div class="p-4 sm:p-5 ${isCollapsed ? 'hidden' : ''}">
+              ${hasSubs
+                ? `<p class="text-[11px] font-medium text-slate-500 mb-1">La moyenne de <strong>${escapeHtml(subj.name)}</strong> est calculée automatiquement à partir de ses ${subj.subSubjects.length} sous-matière(s).</p>${subSubjectsHtml}`
+                : renderGradesTable(subj.id, null, subj.grades)
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Mise à jour des KPIs et des deux graphiques Chart.js
+    function updateKPIsAndCharts() {
+      const student = getActiveStudent();
+      if (!student) return;
+
+      const labels = [];
+      const studentData = [];
+      const classData = [];
+      const minMaxData = [];
+      const trends = [];
+
+      let sumStudent = 0, countStudent = 0;
+      let sumClass = 0, countClass = 0;
+      let totalGrades = 0;
+
+      for (const subj of student.subjects) {
+        const avg = computeSubjectAverage(subj);
+        labels.push(subj.name.length > 18 ? subj.name.split(/[\s-]+/) : subj.name);
+        studentData.push(avg.student !== null ? Number(avg.student.toFixed(2)) : null);
+        classData.push(avg.classAvg !== null ? Number(avg.classAvg.toFixed(2)) : null);
+        const minV = !isNaN(parseFloat(subj.min)) ? parseFloat(subj.min) : 0;
+        const maxV = !isNaN(parseFloat(subj.max)) ? parseFloat(subj.max) : 20;
+        minMaxData.push([minV, maxV]);
+        trends.push(computeSubjectTrend(subj));
+
+        if (avg.student !== null) { sumStudent += avg.student; countStudent++; }
+        if (avg.classAvg !== null) { sumClass += avg.classAvg; countClass++; }
+
+        if (subj.subSubjects && subj.subSubjects.length > 0) {
+          for (const ss of subj.subSubjects) totalGrades += (ss.grades || []).length;
+        } else {
+          totalGrades += (subj.grades || []).length;
+        }
+      }
+
+      const globalStudent = countStudent > 0 ? sumStudent / countStudent : null;
+      const globalClass = countClass > 0 ? sumClass / countClass : null;
+
+      document.getElementById('kpiStudentAvg').textContent = fmt(globalStudent);
+      document.getElementById('kpiClassAvg').textContent = fmt(globalClass);
+
+      lastChartData = { labels, studentData, classData, minMaxData, trends };
+
+      // 1. Graphique combiné : Les moyennes par matière
+      const barCtx = document.getElementById('barComboChart').getContext('2d');
+      if (barChartInstance) barChartInstance.destroy();
+      barChartInstance = new Chart(barCtx, buildBarComboConfig(lastChartData));
+
+      // 2. Graphique Radar : Radar des moyennes
+      const radarCtx = document.getElementById('radarChart').getContext('2d');
+      if (radarChartInstance) radarChartInstance.destroy();
+      radarChartInstance = new Chart(radarCtx, buildRadarConfig(lastChartData));
+
+      // Si une modale plein écran est ouverte, la rafraîchir aussi
+      if (currentFullscreenChartType) {
+        renderFullscreenChart(currentFullscreenChartType);
+      }
+    }
+
+    function buildBarComboConfig(data) {
+      return {
+        type: 'bar',
+        plugins: [getTrendArrowPlugin('bar')],
+        data: {
+          labels: data.labels,
+          datasets: [
+            {
+              type: 'line',
+              label: "Moyennes de l'élève",
+              data: data.studentData,
+              borderColor: '#eb5244',
+              backgroundColor: '#eb5244',
+              borderWidth: 3,
+              pointRadius: 5,
+              pointHoverRadius: 7,
+              pointStyle: 'circle',
+              tension: 0,
+              spanGaps: true,
+              order: 1
+            },
+            {
+              type: 'line',
+              label: 'Moyennes de la classe',
+              data: data.classData,
+              borderColor: '#111827',
+              backgroundColor: '#111827',
+              borderWidth: 1.5,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+              pointStyle: 'rectRot',
+              tension: 0,
+              spanGaps: true,
+              order: 2
+            },
+            {
+              type: 'bar',
+              label: 'Moyennes min et max de la classe',
+              data: data.minMaxData,
+              backgroundColor: '#84b2e6',
+              borderColor: '#ffffff',
+              borderWidth: 1.5,
+              barPercentage: 0.48,
+              categoryPercentage: 0.85,
+              order: 3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.92)',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label: (ctx) => {
+                  if (ctx.datasetIndex === 2 && Array.isArray(ctx.raw)) {
+                    return `Min/Max classe : ${fmt(ctx.raw[0], 1)} – ${fmt(ctx.raw[1], 1)} /20`;
+                  }
+                  let base = `${ctx.dataset.label} : ${ctx.raw !== null ? fmt(ctx.raw, 2) + ' /20' : '--'}`;
+                  if (ctx.datasetIndex === 0) {
+                    const d = (lastChartData.trends || [])[ctx.dataIndex];
+                    if (d !== null && d !== undefined && !isNaN(d)) {
+                      const sign = d > 0 ? '+' : '';
+                      const arrow = d > 0.01 ? '↗' : (d < -0.01 ? '↘' : '→');
+                      base += ` (${arrow} ${sign}${fmt(d, 2)} vs classe)`;
+                    }
+                  }
+                  return base;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#334155', font: { size: 10.5, weight: '600' } }
+            },
+            y: {
+              min: 0,
+              max: 20,
+              title: {
+                display: true,
+                text: 'moyennes /20',
+                color: '#64748b',
+                font: { size: 11, weight: '500' }
+              },
+              ticks: { stepSize: 2, color: '#475569', font: { size: 11 } },
+              grid: { color: '#e2e8f0' }
+            }
+          }
+        }
+      };
+    }
+
+    function buildRadarConfig(data) {
+      return {
+        type: 'radar',
+        plugins: [getTrendArrowPlugin('radar')],
+        data: {
+          labels: data.labels,
+          datasets: [
+            {
+              label: "Moyennes de l'élève",
+              data: data.studentData.map(v => v ?? 0),
+              borderColor: '#eb5244',
+              backgroundColor: 'rgba(235, 82, 68, 0.06)',
+              borderWidth: 3,
+              pointRadius: 4.5,
+              pointHoverRadius: 6,
+              pointBackgroundColor: '#eb5244',
+              pointStyle: 'circle'
+            },
+            {
+              label: 'Moyennes de la classe',
+              data: data.classData.map(v => v ?? 0),
+              borderColor: '#111827',
+              backgroundColor: 'rgba(17, 24, 39, 0.03)',
+              borderWidth: 1.5,
+              pointRadius: 4,
+              pointHoverRadius: 5.5,
+              pointBackgroundColor: '#111827',
+              pointStyle: 'rectRot'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.92)',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label: (ctx) => {
+                  let base = `${ctx.dataset.label} : ${fmt(ctx.raw, 2)} /20`;
+                  if (ctx.datasetIndex === 0) {
+                    const d = (lastChartData.trends || [])[ctx.dataIndex];
+                    if (d !== null && d !== undefined && !isNaN(d)) {
+                      const sign = d > 0 ? '+' : '';
+                      const arrow = d > 0.01 ? '↗' : (d < -0.01 ? '↘' : '→');
+                      base += ` (${arrow} ${sign}${fmt(d, 2)} vs classe)`;
+                    }
+                  }
+                  return base;
+                }
+              }
+            }
+          },
+          scales: {
+            r: {
+              min: 0,
+              max: 20,
+              ticks: {
+                stepSize: 5,
+                backdropColor: 'transparent',
+                color: '#64748b',
+                font: { size: 10 }
+              },
+              grid: { color: '#e2e8f0' },
+              angleLines: { color: '#e2e8f0' },
+              pointLabels: {
+                color: '#334155',
+                font: { size: 10.5, weight: '600' }
+              }
+            }
+          }
+        }
+      };
+    }
+
+    function openChartFullscreen(type) {
+      currentFullscreenChartType = type;
+      const overlay = document.getElementById('chartFullscreenOverlay');
+      const title = document.getElementById('chartFullscreenTitle');
+      const legend = document.getElementById('chartFullscreenLegend');
+
+      if (type === 'bar') {
+        title.textContent = 'Les moyennes par matière';
+        legend.innerHTML = `
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-0.5 bg-coral inline-block relative"><span class="w-2.5 h-2.5 rounded-full bg-coral inline-block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></span></span>
+            <span>Moyennes de l'élève</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-[1.5px] bg-slate-900 inline-block relative"><span class="w-2 h-2 bg-slate-900 rotate-45 inline-block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></span></span>
+            <span>Moyennes de la classe</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-skybar inline-block"></span>
+            <span>Moyennes min et max de la classe</span>
+          </div>
+        `;
+      } else {
+        title.textContent = 'Radar des moyennes';
+        legend.innerHTML = `
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-0.5 bg-coral inline-block relative"><span class="w-2.5 h-2.5 rounded-full bg-coral inline-block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></span></span>
+            <span>Moyennes de l'élève</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-[1.5px] bg-slate-900 inline-block relative"><span class="w-2 h-2 bg-slate-900 rotate-45 inline-block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></span></span>
+            <span>Moyennes de la classe</span>
+          </div>
+        `;
+      }
+
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      renderFullscreenChart(type);
+    }
+
+    function renderFullscreenChart(type) {
+      const ctx = document.getElementById('fullscreenChartCanvas').getContext('2d');
+      if (fullscreenChartInstance) fullscreenChartInstance.destroy();
+      const config = type === 'bar' ? buildBarComboConfig(lastChartData) : buildRadarConfig(lastChartData);
+      fullscreenChartInstance = new Chart(ctx, config);
+    }
+
+    function closeChartFullscreen() {
+      const overlay = document.getElementById('chartFullscreenOverlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+      currentFullscreenChartType = null;
+      if (fullscreenChartInstance) {
+        fullscreenChartInstance.destroy();
+        fullscreenChartInstance = null;
+      }
+    }
+
+    function renderAll() {
+      renderStudentSelect();
+      renderSubjects();
+      updateKPIsAndCharts();
+    }
+
+    // Fermer la modale plein écran avec la touche Échap
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && currentFullscreenChartType) {
+        closeChartFullscreen();
+      }
+    });
+
+    // Initialisation au chargement
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
