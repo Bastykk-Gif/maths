@@ -39,6 +39,16 @@
       border: 1px solid #e6d150;
       color: #5c4b00;
     }
+    .avg-badge-up {
+      background-color: #dcfce7;
+      border: 1px solid #86efac;
+      color: #166534;
+    }
+    .avg-badge-down {
+      background-color: #ffe4e6;
+      border: 1px solid #fda4af;
+      color: #9f1239;
+    }
     .card-shadow {
       box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
     }
@@ -221,8 +231,8 @@
           <!-- Légende personnalisée fidèle au bulletin -->
           <div class="flex flex-wrap items-center justify-center gap-4 mb-3 bg-white border border-slate-200 rounded-xl px-4 py-2 self-center shadow-xs text-xs font-medium text-slate-700">
             <div class="flex items-center gap-1.5">
-              <span class="w-5 h-0.5 bg-coral inline-block relative">
-                <span class="w-2.5 h-2.5 rounded-full bg-coral inline-block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></span>
+              <span class="w-5 h-0.5 bg-[#eab308] inline-block relative">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#eab308] inline-block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></span>
               </span>
               <span>Moyennes de l'élève</span>
             </div>
@@ -259,8 +269,8 @@
           <!-- Légende personnalisée -->
           <div class="flex flex-wrap items-center justify-center gap-4 mb-3 bg-white border border-slate-200 rounded-xl px-4 py-2 self-center shadow-xs text-xs font-medium text-slate-700">
             <div class="flex items-center gap-1.5">
-              <span class="w-5 h-0.5 bg-coral inline-block relative">
-                <span class="w-2.5 h-2.5 rounded-full bg-coral inline-block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></span>
+              <span class="w-5 h-0.5 bg-[#eab308] inline-block relative">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#eab308] inline-block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></span>
               </span>
               <span>Moyennes de l'élève</span>
             </div>
@@ -307,148 +317,399 @@
 
   <script>
     const STORAGE_KEY = 'bulletin_notes_app_v1';
+    const DEFAULT_SUBJECT_NAME = 'NOUVELLE MATIERE';
+
+    // Ordre habituel des matières scolaires (normalisé sans accents/casse)
+    const SUBJECT_STANDARD_ORDER = [
+      'FRANCAIS',
+      'HISTOIRE-GEOGRAPHIE',
+      'HISTOIRE GEOGRAPHIE',
+      'ENS MORAL CIVIQUE',
+      'ENSEIGNEMENT MORAL ET CIVIQUE',
+      'ANGLAIS',
+      'ANGLAIS LV1',
+      'ESPAGNOL',
+      'ESPAGNOL LV2',
+      'MATHEMATIQUES',
+      'PHYSIQUE CHIMIE',
+      'PHYSIQUES CHIMIE',
+      'SCIENCES VIE ET TERRE',
+      'SVT',
+      'SCIENCES',
+      'TECHNOLOGIE',
+      'ART PLASTIQUE',
+      'ARTS PLASTIQUES',
+      'EDUCATION MUSICALE',
+      'EDUCATION PHYSIQUE ET SPORTIVE',
+      'EPS'
+    ];
+
+    function normalizeSubjectName(name) {
+      return String(name || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9]+/g, ' ')
+        .trim()
+        .toUpperCase();
+    }
+
+    function getSubjectSortRank(name) {
+      const norm = normalizeSubjectName(name);
+      const exactIdx = SUBJECT_STANDARD_ORDER.indexOf(norm);
+      if (exactIdx !== -1) return exactIdx;
+      for (let i = 0; i < SUBJECT_STANDARD_ORDER.length; i++) {
+        if (norm.startsWith(SUBJECT_STANDARD_ORDER[i]) || SUBJECT_STANDARD_ORDER[i].startsWith(norm)) {
+          return i + 0.5;
+        }
+      }
+      return SUBJECT_STANDARD_ORDER.length + 10;
+    }
+
+    // Trie les matières selon la norme habituelle tout en gardant une matière nouvellement ajoutée non renommée en 1re position
+    function sortSubjectsStandard(subjects) {
+      if (!Array.isArray(subjects)) return [];
+      const tempFirst = subjects.filter(s => s.isNewUnrenamed);
+      const others = subjects.filter(s => !s.isNewUnrenamed);
+      others.sort((a, b) => {
+        const ra = getSubjectSortRank(a.name);
+        const rb = getSubjectSortRank(b.name);
+        if (ra !== rb) return ra - rb;
+        return normalizeSubjectName(a.name).localeCompare(normalizeSubjectName(b.name), 'fr');
+      });
+      return [...tempFirst, ...others];
+    }
+
+    // Calcule une largeur adaptée au texte pour l'input du nom de matière
+    function calcSubjectInputWidth(name) {
+      const len = String(name || '').trim().length || 1;
+      const clamped = Math.max(12, Math.min(len + 3, 36));
+      return `${clamped}ch`;
+    }
+
+    function getStudentAvgBadgeClass(studentAvg, classAvg) {
+      if (studentAvg === null || studentAvg === undefined || isNaN(studentAvg) ||
+          classAvg === null || classAvg === undefined || isNaN(classAvg)) {
+        return 'avg-badge';
+      }
+      const diff = studentAvg - classAvg;
+      if (diff > 0.01) return 'avg-badge-up';
+      if (diff < -0.01) return 'avg-badge-down';
+      return 'avg-badge';
+    }
 
     // Générateur d'identifiant unique
     function uid() {
       return 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
     }
 
-    // Données par défaut exactes pour "Nael"
+    // Données par défaut chargées depuis le JSON fourni
     function createDefaultData() {
       return {
-        activeStudentId: 'nael',
-        students: [
+        "activeStudentId": "id_xdqnqc1xmxs568pn",
+        "students": [
           {
-            id: 'nael',
-            name: 'Nael',
-            subjects: [
+            "id": "nael",
+            "name": "Nael",
+            "subjects": [
               {
-                id: uid(),
-                name: 'EDUCATION MUSICALE',
-                coef: 1,
-                min: 7,
-                max: 19,
-                grades: [
-                  { id: uid(), label: 'Note 1', coef: 1, value: 8, outOf: 10, classAvg: 8.8 },
-                  { id: uid(), label: 'Note 2', coef: 1, value: 6, outOf: 10, classAvg: 7.6 }
+                "id": "id_75d5ve7hmxs5610x",
+                "name": "EDUCATION MUSICALE",
+                "coef": 1,
+                "min": 7,
+                "max": 19,
+                "grades": [
+                  { "id": "id_z3z5o3c2mxs5610x", "label": "Note 1", "coef": 1, "value": 8, "outOf": 10, "classAvg": 8.8 },
+                  { "id": "id_iodeavcdmxs5610x", "label": "Note 2", "coef": 1, "value": 6, "outOf": 10, "classAvg": 7.6 }
                 ],
-                subSubjects: []
+                "subSubjects": []
               },
               {
-                id: uid(),
-                name: 'ART PLASTIQUE',
-                coef: 1,
-                min: 12,
-                max: 19.5,
-                grades: [
-                  { id: uid(), label: 'Note 1', coef: 1, value: 9.75, outOf: 10, classAvg: 9.35 },
-                  { id: uid(), label: 'Note 2', coef: 1, value: 2.75, outOf: 5, classAvg: 3.88 },
-                  { id: uid(), label: 'Note 3', coef: 1, value: 6, outOf: 10, classAvg: 8.74 }
+                "id": "id_66ifkhxjmxs5610x",
+                "name": "ART PLASTIQUE",
+                "coef": 1,
+                "min": 12,
+                "max": 19.5,
+                "grades": [
+                  { "id": "id_0s5cqv0emxs5610x", "label": "Note 1", "coef": 1, "value": 9.75, "outOf": 10, "classAvg": 9.35 },
+                  { "id": "id_cb1ols8imxs5610x", "label": "Note 2", "coef": 1, "value": 2.75, "outOf": 5, "classAvg": 3.88 },
+                  { "id": "id_blm5vwo7mxs5610x", "label": "Note 3", "coef": 1, "value": 6, "outOf": 10, "classAvg": 8.74 }
                 ],
-                subSubjects: []
+                "subSubjects": []
               },
               {
-                id: uid(),
-                name: 'SCIENCES',
-                coef: 1,
-                min: 6.2,
-                max: 16.5,
-                grades: [
-                  { id: uid(), label: 'Note 1', coef: 1, value: 9, outOf: 14, classAvg: 11.08 },
-                  { id: uid(), label: 'Note 2', coef: 1, value: 6.75, outOf: 13, classAvg: 7.52 },
-                  { id: uid(), label: 'Note 3', coef: 1, value: 6.5, outOf: 8, classAvg: 5.31 }
+                "id": "id_ne0bsmzumxs5610x",
+                "name": "SCIENCES",
+                "coef": 1,
+                "min": 6.2,
+                "max": 16.5,
+                "grades": [
+                  { "id": "id_jv6nqva7mxs5610x", "label": "Note 1", "coef": 1, "value": 9, "outOf": 14, "classAvg": 11.08 },
+                  { "id": "id_vm0goxaxmxs5610x", "label": "Note 2", "coef": 1, "value": 6.75, "outOf": 13, "classAvg": 7.52 },
+                  { "id": "id_4mfb4lk2mxs5610x", "label": "Note 3", "coef": 1, "value": 6.5, "outOf": 8, "classAvg": 5.31 }
                 ],
-                subSubjects: []
+                "subSubjects": []
               },
               {
-                id: uid(),
-                name: 'ANGLAIS',
-                coef: 1,
-                min: 9,
-                max: 17.2,
-                grades: [],
-                subSubjects: [
+                "id": "id_d7w22lihmxs5610x",
+                "name": "ANGLAIS",
+                "coef": 1,
+                "min": 9,
+                "max": 17.2,
+                "grades": [],
+                "subSubjects": [
                   {
-                    id: uid(),
-                    name: 'Compréhension orale',
-                    coef: 1,
-                    min: 4.2,
-                    max: 16.9,
-                    grades: [
-                      { id: uid(), label: 'Note 1', coef: 1, value: 6, outOf: 10, classAvg: 6.02 },
-                      { id: uid(), label: 'Note 2', coef: 0.25, value: 2.5, outOf: 5, classAvg: 2.64 }
+                    "id": "id_h25rtf1amxs5610x",
+                    "name": "Compréhension orale",
+                    "coef": 1,
+                    "min": 4.2,
+                    "max": 16.9,
+                    "grades": [
+                      { "id": "id_xwywcuzimxs5610x", "label": "Note 1", "coef": 1, "value": 6, "outOf": 10, "classAvg": 6.02 },
+                      { "id": "id_b3snk7ptmxs5610x", "label": "Note 2", "coef": 0.25, "value": 2.5, "outOf": 5, "classAvg": 2.64 }
                     ]
                   },
                   {
-                    id: uid(),
-                    name: 'Expression écrite',
-                    coef: 1,
-                    min: 2.3,
-                    max: 18.1,
-                    grades: [
-                      { id: uid(), label: 'Note 1', coef: 1, value: 15.5, outOf: 20, classAvg: 14.39 },
-                      { id: uid(), label: 'Note 2', coef: 1, value: 16.25, outOf: 25, classAvg: 17.25 },
-                      { id: uid(), label: 'Note 3', coef: 1, value: 7, outOf: 10, classAvg: 7.94 },
-                      { id: uid(), label: 'Note 4', coef: 1, value: 6.75, outOf: 10, classAvg: 7.76 },
-                      { id: uid(), label: 'Note 5', coef: 1, value: 12, outOf: 20, classAvg: 13.56 },
-                      { id: uid(), label: 'Note 6', coef: 1, value: 8.5, outOf: 10, classAvg: 8.13 }
+                    "id": "id_7i8dgwbbmxs5610x",
+                    "name": "Expression écrite",
+                    "coef": 1,
+                    "min": 2.3,
+                    "max": 18.1,
+                    "grades": [
+                      { "id": "id_ksggp9vxmxs5610x", "label": "Note 1", "coef": 1, "value": 15.5, "outOf": 20, "classAvg": 14.39 },
+                      { "id": "id_szz1bclnmxs5610x", "label": "Note 2", "coef": 1, "value": 16.25, "outOf": 25, "classAvg": 17.25 },
+                      { "id": "id_a558414ymxs5610x", "label": "Note 3", "coef": 1, "value": 7, "outOf": 10, "classAvg": 7.94 },
+                      { "id": "id_v3la8ezemxs5610x", "label": "Note 4", "coef": 1, "value": 6.75, "outOf": 10, "classAvg": 7.76 },
+                      { "id": "id_zjwwffm4mxs5610x", "label": "Note 5", "coef": 1, "value": 12, "outOf": 20, "classAvg": 13.56 },
+                      { "id": "id_msj0793kmxs5610x", "label": "Note 6", "coef": 1, "value": 8.5, "outOf": 10, "classAvg": 8.13 }
                     ]
                   },
                   {
-                    id: uid(),
-                    name: 'Expression orale',
-                    coef: 1,
-                    min: 14,
-                    max: 20,
-                    grades: [
-                      { id: uid(), label: 'Note 1', coef: 0.25, value: 3, outOf: 5, classAvg: 3.73 },
-                      { id: uid(), label: 'Note 2', coef: 0.25, value: 4, outOf: 5, classAvg: 3.9 }
+                    "id": "id_x30jkpbrmxs5610x",
+                    "name": "Expression orale",
+                    "coef": 1,
+                    "min": 14,
+                    "max": 20,
+                    "grades": [
+                      { "id": "id_cjqbc6b7mxs5610x", "label": "Note 1", "coef": 0.25, "value": 3, "outOf": 5, "classAvg": 3.73 },
+                      { "id": "id_rc4d9n5umxs5610x", "label": "Note 2", "coef": 0.25, "value": 4, "outOf": 5, "classAvg": 3.9 }
                     ]
                   }
                 ]
               },
               {
-                id: uid(),
-                name: 'HISTOIRE-GEOGRAPHIE',
-                coef: 1,
-                min: 5.3,
-                max: 18.2,
-                grades: [
-                  { id: uid(), label: 'Note 1', coef: 0.5, value: 10, outOf: 12, classAvg: 10.56 },
-                  { id: uid(), label: 'Note 2', coef: 1, value: 5.5, outOf: 20, classAvg: 6.79 },
-                  { id: uid(), label: 'Note 3', coef: 1, value: 9.5, outOf: 21, classAvg: 11.04 },
-                  { id: uid(), label: 'Note 4', coef: 1, value: 6, outOf: 10, classAvg: 5.85 },
-                  { id: uid(), label: 'Note 5', coef: 1, value: 5, outOf: 20, classAvg: 8.67 },
-                  { id: uid(), label: 'Note 6', coef: 1, value: 7, outOf: 20, classAvg: 12.13 }
+                "id": "id_qthp3zeqmxs5610x",
+                "name": "HISTOIRE-GEOGRAPHIE",
+                "coef": 1,
+                "min": 5.3,
+                "max": 18.2,
+                "grades": [
+                  { "id": "id_r0nelibzmxs5610x", "label": "Note 1", "coef": 0.5, "value": 10, "outOf": 12, "classAvg": 10.56 },
+                  { "id": "id_vv5n9381mxs5610x", "label": "Note 2", "coef": 1, "value": 5.5, "outOf": 20, "classAvg": 6.79 },
+                  { "id": "id_57vozqp9mxs5610x", "label": "Note 3", "coef": 1, "value": 9.5, "outOf": 21, "classAvg": 11.04 },
+                  { "id": "id_d7fniapwmxs5610x", "label": "Note 4", "coef": 1, "value": 6, "outOf": 10, "classAvg": 5.85 },
+                  { "id": "id_wpgsm1wpmxs5610x", "label": "Note 5", "coef": 1, "value": 5, "outOf": 20, "classAvg": 8.67 },
+                  { "id": "id_a8na917rmxs5610x", "label": "Note 6", "coef": 1, "value": 7, "outOf": 20, "classAvg": 12.13 }
                 ],
-                subSubjects: []
+                "subSubjects": []
               },
               {
-                id: uid(),
-                name: 'MATHEMATIQUES',
-                coef: 1,
-                min: 3.5,
-                max: 19.2,
-                grades: [
-                  { id: uid(), label: 'Note 1', coef: 1, value: 23, outOf: 29, classAvg: 19.83 },
-                  { id: uid(), label: 'Note 2', coef: 1, value: 6.5, outOf: 10, classAvg: 5.78 },
-                  { id: uid(), label: 'Note 3', coef: 1, value: 7.5, outOf: 20, classAvg: 11.85 },
-                  { id: uid(), label: 'Note 4', coef: 1, value: 4, outOf: 14, classAvg: 8.34 },
-                  { id: uid(), label: 'Note 5', coef: 1, value: 9, outOf: 15, classAvg: 11.08 },
-                  { id: uid(), label: 'Note 6', coef: 1, value: 5, outOf: 10, classAvg: 7.92 }
+                "id": "id_zrvhdkb9mxs5610x",
+                "name": "MATHEMATIQUES",
+                "coef": 1,
+                "min": 3.5,
+                "max": 19.2,
+                "grades": [
+                  { "id": "id_sf26zj3qmxs5610x", "label": "Note 1", "coef": 1, "value": 23, "outOf": 29, "classAvg": 19.83 },
+                  { "id": "id_1ft4jw7mmxs5610x", "label": "Note 2", "coef": 1, "value": 6.5, "outOf": 10, "classAvg": 5.78 },
+                  { "id": "id_hzz510rpmxs5610x", "label": "Note 3", "coef": 1, "value": 7.5, "outOf": 20, "classAvg": 11.85 },
+                  { "id": "id_cmk0ujo0mxs5610x", "label": "Note 4", "coef": 1, "value": 4, "outOf": 14, "classAvg": 8.34 },
+                  { "id": "id_eqonruwlmxs5610x", "label": "Note 5", "coef": 1, "value": 9, "outOf": 15, "classAvg": 11.08 },
+                  { "id": "id_8k2rkhn8mxs5610x", "label": "Note 6", "coef": 1, "value": 5, "outOf": 10, "classAvg": 7.92 }
                 ],
-                subSubjects: []
+                "subSubjects": []
               },
               {
-                id: uid(),
-                name: 'FRANCAIS',
-                coef: 1,
-                min: 6.1,
-                max: 17.2,
-                grades: [
-                  { id: uid(), label: 'Note 1', coef: 1, value: 14, outOf: 20, classAvg: 11.63 }
+                "id": "id_ipydpuscmxs5610x",
+                "name": "FRANCAIS",
+                "coef": 1,
+                "min": 6.1,
+                "max": 17.2,
+                "grades": [
+                  { "id": "id_1azxds2amxs5610x", "label": "Note 1", "coef": 1, "value": 14, "outOf": 20, "classAvg": 11.63 }
                 ],
-                subSubjects: []
+                "subSubjects": []
+              }
+            ]
+          },
+          {
+            "id": "id_xdqnqc1xmxs568pn",
+            "name": "Elisa",
+            "subjects": [
+              {
+                "id": "id_i7jdka3kmxs568pn",
+                "name": "EDUCATION MUSICALE",
+                "coef": 1,
+                "min": 4,
+                "max": 20,
+                "grades": [
+                  { "id": "id_x2h1yavrmxs5mbw7", "label": "Note 1", "coef": 1, "value": 3.5, "outOf": 5, "classAvg": 3.05 }
+                ],
+                "subSubjects": [],
+                "collapsed": true
+              },
+              {
+                "id": "id_f24dd860mxs568pn",
+                "name": "ART PLASTIQUE",
+                "coef": 1,
+                "min": 10,
+                "max": 20,
+                "grades": [
+                  { "id": "id_sxaajuyomxs5lwg8", "label": "Note 1", "coef": 1, "value": 20, "outOf": 20, "classAvg": 17.14 }
+                ],
+                "subSubjects": [],
+                "collapsed": true
+              },
+              {
+                "id": "id_4b9wppssmxs568pn",
+                "name": "physiques-chimie",
+                "coef": 1,
+                "min": 6.3,
+                "max": 16.85,
+                "grades": [
+                  { "id": "id_3ahiwk9imxs5jb5y", "label": "Note 1", "coef": 1, "value": 3, "outOf": 10, "classAvg": 4.83 },
+                  { "id": "id_clg03ydwmxs5j1wu", "label": "Note 2", "coef": 0.25, "value": 14, "outOf": 20, "classAvg": 12.61 },
+                  { "id": "id_ngm3h64zmxs5iu7w", "label": "Note 3", "coef": 0.25, "value": 15, "outOf": 20, "classAvg": 12.62 },
+                  { "id": "id_k8e0ctwgmxs5iiu6", "label": "Note 4", "coef": 0.25, "value": 11.5, "outOf": 20, "classAvg": 11.55 },
+                  { "id": "id_pvzmbtpxmxs5ia48", "label": "Note 5", "coef": 1, "value": 4, "outOf": 10, "classAvg": 6.48 },
+                  { "id": "id_czy4onwdmxs5hvov", "label": "Note 6", "coef": 0.25, "value": 13.5, "outOf": 20, "classAvg": 14.22 },
+                  { "id": "id_wi2d2lrkmxs5hne1", "label": "Note 7", "coef": 1, "value": 5, "outOf": 10, "classAvg": 6.76 }
+                ],
+                "subSubjects": [],
+                "collapsed": true
+              },
+              {
+                "id": "id_jgs3vcr3mxs568pn",
+                "name": "ANGLAIS",
+                "coef": 1,
+                "min": 9.73,
+                "max": 18.75,
+                "grades": [
+                  { "id": "id_2g3c9ahomxs5emqy", "label": "Note 1", "coef": 1, "value": 11, "outOf": 20, "classAvg": 12.29 },
+                  { "id": "id_t51e2ob2mxs5eb40", "label": "Note 2", "coef": 1, "value": 18, "outOf": 20, "classAvg": 15.78 },
+                  { "id": "id_golzes77mxs5e0rg", "label": "Note 3", "coef": 0.5, "value": 7.5, "outOf": 8, "classAvg": 7.76 },
+                  { "id": "id_nk5jkjkjmxs5dqve", "label": "Note 4", "coef": 1, "value": 8, "outOf": 10, "classAvg": 7.74 },
+                  { "id": "id_15v5fwyjmxs5df5a", "label": "Note 5", "coef": 1, "value": 10, "outOf": 20, "classAvg": 13.8 }
+                ],
+                "subSubjects": [],
+                "collapsed": true
+              },
+              {
+                "id": "id_xb9kt27xmxs568pn",
+                "name": "HISTOIRE-GEOGRAPHIE",
+                "coef": 1,
+                "min": 7.86,
+                "max": 16.16,
+                "grades": [
+                  { "id": "id_xw9tseu2mxs5bbd9", "label": "Note 1", "coef": 1, "value": 7.25, "outOf": 10, "classAvg": 6.12 },
+                  { "id": "id_hwufb9uimxs5awnz", "label": "Note 2", "coef": 1, "value": 6.5, "outOf": 10.5, "classAvg": 6.62 }
+                ],
+                "subSubjects": [],
+                "collapsed": true
+              },
+              {
+                "id": "id_q9tngom1mxs568pn",
+                "name": "MATHEMATIQUES",
+                "coef": 1,
+                "min": 5.67,
+                "max": 20,
+                "grades": [
+                  { "id": "id_qbdjroqhmxs5h1l8", "label": "Note 1", "coef": 1, "value": 18, "outOf": 20, "classAvg": 15.44 },
+                  { "id": "id_13kmqft3mxs5gsdw", "label": "Note 2", "coef": 1, "value": 20, "outOf": 20, "classAvg": 11.24 },
+                  { "id": "id_zmjzerg4mxs5gix3", "label": "Note 3", "coef": 1, "value": 20, "outOf": 20, "classAvg": 12.69 }
+                ],
+                "subSubjects": [],
+                "collapsed": true
+              },
+              {
+                "id": "id_rxkogr3hmxs568pn",
+                "name": "FRANCAIS",
+                "coef": 1,
+                "min": 8.17,
+                "max": 18.06,
+                "grades": [
+                  { "id": "id_v0o27cvkmxs59oca", "label": "Note 1", "coef": 1, "value": 9, "outOf": 10, "classAvg": 7.6 },
+                  { "id": "id_eg0dyvfwmxs59996", "label": "Note 2", "coef": 1, "value": 6, "outOf": 10, "classAvg": 4.83 },
+                  { "id": "id_uvs7v484mxs58xwp", "label": "Note 3", "coef": 1, "value": 15, "outOf": 20, "classAvg": 12.12 },
+                  { "id": "id_jntbf50cmxs58i41", "label": "Note 4", "coef": 1, "value": 17, "outOf": 20, "classAvg": 13.01 },
+                  { "id": "id_v2nxx1fmmxs57d0y", "label": "Note 5", "coef": 0.5, "value": 20, "outOf": 20, "classAvg": 18.86 }
+                ],
+                "subSubjects": [],
+                "collapsed": true
+              },
+              {
+                "id": "id_tke3csmfmxs5bsho",
+                "name": "Ens. moral & civique",
+                "coef": 0.5,
+                "min": 6.5,
+                "max": 19.5,
+                "grades": [
+                  { "id": "id_yt89rzhdmxs5cpv1", "label": "Note 1", "coef": 1, "value": 11.5, "outOf": 20, "classAvg": 12.18 }
+                ],
+                "subSubjects": [],
+                "collapsed": true
+              },
+              {
+                "id": "id_7ulcfa8hmxs5bwtj",
+                "name": "espagnol",
+                "coef": 1,
+                "min": 9.38,
+                "max": 19.5,
+                "grades": [
+                  { "id": "id_tqrcl41imxs5g089", "label": "Note 1", "coef": 1, "value": 9.5, "outOf": 10, "classAvg": 8.98 },
+                  { "id": "id_pizzi4famxs5foif", "label": "Note 2", "coef": 1, "value": 7.5, "outOf": 10, "classAvg": 6.53 },
+                  { "id": "id_pp7hbmo5mxs5fdig", "label": "Note 3", "coef": 1, "value": 10, "outOf": 10, "classAvg": 7.59 },
+                  { "id": "id_u0wybjcfmxs5f4ua", "label": "Note 4", "coef": 1, "value": 10, "outOf": 10, "classAvg": 8.71 }
+                ],
+                "subSubjects": [],
+                "collapsed": true
+              },
+              {
+                "id": "id_973izlmamxs5jyyq",
+                "name": "sciences vie & terre",
+                "coef": 1,
+                "min": 6.37,
+                "max": 15.44,
+                "grades": [
+                  { "id": "id_dgbl6qz2mxs5kzpz", "label": "Note 1", "coef": 2, "value": 7, "outOf": 10, "classAvg": 5.61 },
+                  { "id": "id_axfvko9nmxs5kki4", "label": "Note 2", "coef": 2, "value": 4.75, "outOf": 10, "classAvg": 4.57 },
+                  { "id": "id_m5dah2oemxs5kbq7", "label": "Note 3", "coef": 0.5, "value": 2, "outOf": 6, "classAvg": 3.04 }
+                ],
+                "subSubjects": [],
+                "collapsed": true
+              },
+              {
+                "id": "id_gvrai8q8mxs5lcsi",
+                "name": "technologie",
+                "coef": 1,
+                "min": 12,
+                "max": 20,
+                "grades": [
+                  { "id": "id_bxcn18hjmxs5lj7i", "label": "Note 1", "coef": 1, "value": 20, "outOf": 20, "classAvg": 17.83 }
+                ],
+                "subSubjects": [],
+                "collapsed": true
+              },
+              {
+                "id": "id_eogt54glmxs5n82s",
+                "name": "education physique & sportive",
+                "coef": 1,
+                "min": 9.5,
+                "max": 18.5,
+                "grades": [
+                  { "id": "id_gv8xctpumxs5nmj3", "label": "Note 1", "coef": 1, "value": 16, "outOf": 20, "classAvg": 14.9 }
+                ],
+                "subSubjects": [],
+                "collapsed": true
               }
             ]
           }
@@ -465,19 +726,16 @@
 
     // Calcul de la tendance récente d'une matière (Note 1 vs note précédente par rapport à la classe)
     function computeSubjectTrend(subject) {
-      let gradesList = [];
       if (subject.subSubjects && subject.subSubjects.length > 0) {
-        // Pour une matière avec sous-matières, on prend la moyenne de la tendance de chaque sous-matière
-        let deltas = [];
+        const deltas = [];
         for (const sub of subject.subSubjects) {
           const d = getGradesRecentDelta(sub.grades || []);
           if (d !== null) deltas.push(d);
         }
         if (deltas.length === 0) return null;
         return deltas.reduce((a, b) => a + b, 0) / deltas.length;
-      } else {
-        return getGradesRecentDelta(subject.grades || []);
       }
+      return getGradesRecentDelta(subject.grades || []);
     }
 
     function getGradesRecentDelta(grades) {
@@ -513,16 +771,15 @@
             let color = '#64748b';
             if (delta > 0.01) {
               arrow = '↗';
-              color = '#059669'; // vert
+              color = '#059669';
             } else if (delta < -0.01) {
               arrow = '↘';
-              color = '#dc2626'; // rouge
+              color = '#dc2626';
             }
 
             const x = point.x;
             const y = type === 'bar' ? point.y - 16 : point.y - 14;
 
-            // Petit halo blanc pour la lisibilité
             ctx.lineWidth = 3;
             ctx.strokeStyle = 'rgba(255,255,255,0.92)';
             ctx.strokeText(arrow, x, y);
@@ -820,9 +1077,10 @@
     function addSubject() {
       const student = getActiveStudent();
       if (!student) return;
-      student.subjects.push({
+      student.subjects.unshift({
         id: uid(),
-        name: 'NOUVELLE MATIERE',
+        name: DEFAULT_SUBJECT_NAME,
+        isNewUnrenamed: true,
         coef: 1,
         min: 5,
         max: 18,
@@ -831,7 +1089,7 @@
       });
       saveData(true);
       renderAll();
-      showToast('Nouvelle matière ajoutée.', 'success');
+      showToast('Nouvelle matière ajoutée en 1re position.', 'success');
     }
 
     function deleteSubject(subjectId) {
@@ -856,12 +1114,25 @@
       renderAll();
     }
 
-    function updateSubjectField(subjectId, field, value) {
+    function updateSubjectField(subjectId, field, value, shouldReorder = false) {
       const student = getActiveStudent();
       const subj = student.subjects.find(s => s.id === subjectId);
       if (!subj) return;
       if (field === 'name') {
         subj.name = value;
+        const inputEl = document.getElementById(`subjNameInput_${subjectId}`);
+        if (inputEl) {
+          inputEl.style.width = calcSubjectInputWidth(value);
+        }
+        if (value.trim() !== '' && value.trim().toUpperCase() !== DEFAULT_SUBJECT_NAME) {
+          subj.isNewUnrenamed = false;
+        }
+        if (shouldReorder && !subj.isNewUnrenamed) {
+          student.subjects = sortSubjectsStandard(student.subjects);
+          saveData(true);
+          renderAll();
+          return;
+        }
       } else {
         subj[field] = value === '' ? '' : parseFloat(value);
       }
@@ -924,7 +1195,6 @@
         outOf: 20,
         classAvg: 10
       });
-      // Renumérote automatiquement les libellés par défaut ("Note 1", "Note 2", ...)
       targetList.forEach((g, idx) => {
         if (/^Note\s+\d+$/i.test((g.label || '').trim())) {
           g.label = `Note ${idx + 1}`;
@@ -973,7 +1243,6 @@
         g[field] = value === '' ? '' : parseFloat(value);
       }
       saveData(true);
-      // Mise à jour ciblée du /20 de la note sans perdre le focus
       const per20El = document.getElementById(`per20_${gradeId}`);
       if (per20El) {
         const outOf = parseFloat(g.outOf);
@@ -990,11 +1259,11 @@
         const avg = computeSubjectAverage(subj);
         const elS = document.getElementById(`subjAvgStudent_${subj.id}`);
         const elC = document.getElementById(`subjAvgClass_${subj.id}`);
+        const badgeS = document.getElementById(`subjAvgBadge_${subj.id}`);
         if (elS) elS.textContent = fmt(avg.student);
         if (elC) elC.textContent = fmt(avg.classAvg);
-        const evoBadge = document.getElementById(`subjEvo_${subj.id}`);
-        if (evoBadge && (!subj.subSubjects || subj.subSubjects.length === 0)) {
-          evoBadge.innerHTML = getGlobalEvolutionBadgeHtml(subj.grades || []);
+        if (badgeS) {
+          badgeS.className = `${getStudentAvgBadgeClass(avg.student, avg.classAvg)} px-2 py-1 rounded-lg text-xs font-extrabold whitespace-nowrap transition-colors`;
         }
         if (!subj.subSubjects || subj.subSubjects.length === 0) {
           updateGradeEvolutionCells(subj.grades || []);
@@ -1003,10 +1272,12 @@
           const sAvg = computeGradesAverage(sub.grades || []);
           const elSS = document.getElementById(`subAvgStudent_${sub.id}`);
           const elSC = document.getElementById(`subAvgClass_${sub.id}`);
+          const badgeSS = document.getElementById(`subAvgBadge_${sub.id}`);
           if (elSS) elSS.textContent = fmt(sAvg.student);
           if (elSC) elSC.textContent = fmt(sAvg.classAvg);
-          const subEvo = document.getElementById(`subEvo_${sub.id}`);
-          if (subEvo) subEvo.innerHTML = getGlobalEvolutionBadgeHtml(sub.grades || []);
+          if (badgeSS) {
+            badgeSS.className = `${getStudentAvgBadgeClass(sAvg.student, sAvg.classAvg)} px-2.5 py-1 rounded-lg font-bold transition-colors`;
+          }
           updateGradeEvolutionCells(sub.grades || []);
         }
       }
@@ -1037,22 +1308,6 @@
         return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-50 text-red-600 font-bold text-sm cursor-help" title="Baisse : écart ${curStr} vs ${prevStr} (${deltaStr} pts par rapport à la classe)">↘</span>`;
       }
       return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-slate-500 font-bold text-sm cursor-help" title="Stable : écart ${curStr} vs ${prevStr} par rapport à la classe">→</span>`;
-    }
-
-    function getGlobalEvolutionBadgeHtml(grades) {
-      if (!grades || grades.length < 2) return '';
-      const newestGap = getGradeGap(grades[0]);
-      const oldestGap = getGradeGap(grades[grades.length - 1]);
-      if (newestGap === null || oldestGap === null) return '';
-      const delta = newestGap - oldestGap;
-      const deltaStr = (delta > 0 ? '+' : '') + fmt(delta, 2);
-      if (delta > 0.01) {
-        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-xs cursor-help" title="Évolution globale (Note 1 vs Note ${grades.length}) : ${deltaStr} pts par rapport à la classe">↗ ${deltaStr}</span>`;
-      }
-      if (delta < -0.01) {
-        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-red-700 font-bold text-xs cursor-help" title="Évolution globale (Note 1 vs Note ${grades.length}) : ${deltaStr} pts par rapport à la classe">↘ ${deltaStr}</span>`;
-      }
-      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 font-bold text-xs cursor-help" title="Évolution globale stable par rapport à la classe">→ 0,00</span>`;
     }
 
     function updateGradeEvolutionCells(grades) {
@@ -1167,15 +1422,19 @@
         return;
       }
 
+      student.subjects = sortSubjectsStandard(student.subjects);
+
       container.innerHTML = student.subjects.map(subj => {
         const avg = computeSubjectAverage(subj);
         const hasSubs = subj.subSubjects && subj.subSubjects.length > 0;
         const isCollapsed = !!subj.collapsed;
+        const studentBadgeClass = getStudentAvgBadgeClass(avg.student, avg.classAvg);
 
         const subSubjectsHtml = hasSubs ? `
           <div class="space-y-3 mt-3">
             ${subj.subSubjects.map(sub => {
               const sAvg = computeGradesAverage(sub.grades || []);
+              const sBadgeClass = getStudentAvgBadgeClass(sAvg.student, sAvg.classAvg);
               return `
                 <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 sm:p-4">
                   <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 mb-3">
@@ -1201,9 +1460,8 @@
                           oninput="updateSubSubjectField('${subj.id}', '${sub.id}', 'max', this.value)"
                           class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 bg-white text-center smooth-input" />
                       </label>
-                      <span class="avg-badge px-2.5 py-1 rounded-lg font-bold" title="Moyenne élève /20">Élève : <span id="subAvgStudent_${sub.id}">${fmt(sAvg.student)}</span></span>
+                      <span id="subAvgBadge_${sub.id}" class="${sBadgeClass} px-2.5 py-1 rounded-lg font-bold transition-colors" title="Moyenne élève /20">Élève : <span id="subAvgStudent_${sub.id}">${fmt(sAvg.student)}</span></span>
                       <span class="bg-white border border-slate-200 px-2.5 py-1 rounded-lg font-semibold text-slate-700" title="Moyenne classe /20">Classe : <span id="subAvgClass_${sub.id}">${fmt(sAvg.classAvg)}</span></span>
-                      <span id="subEvo_${sub.id}">${getGlobalEvolutionBadgeHtml(sub.grades || [])}</span>
                       <button onclick="addGrade('${subj.id}', '${sub.id}')" class="px-2.5 py-1 rounded-lg bg-brand/10 text-brand hover:bg-brand/20 font-semibold transition">+ Note</button>
                       <button onclick="deleteSubSubject('${subj.id}', '${sub.id}')" title="Supprimer la sous-matière" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
@@ -1221,16 +1479,18 @@
           <div class="bg-white rounded-2xl card-shadow border border-slate-200/80 overflow-hidden">
             <!-- En-tête de la matière (sur une seule ligne sur grand écran) -->
             <div class="px-3.5 sm:px-4 py-2.5 bg-slate-50 ${isCollapsed ? '' : 'border-b border-slate-200'} flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 overflow-x-auto">
-              <div class="flex items-center gap-1.5 min-w-0 xl:flex-1">
+              <div class="flex items-center gap-1.5 shrink-0">
                 <button onclick="toggleSubjectCollapse('${subj.id}')" title="${isCollapsed ? 'Déplier la matière' : 'Réduire la matière'}" class="p-1 rounded-lg text-slate-500 hover:text-brand hover:bg-slate-200/70 transition shrink-0" aria-expanded="${!isCollapsed}">
                   <svg class="w-4 h-4 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : 'rotate-0'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
                   </svg>
                 </button>
                 <span class="w-1.5 h-5 rounded-full bg-brand shrink-0"></span>
-                <input type="text" value="${escapeHtml(subj.name)}"
-                  oninput="updateSubjectField('${subj.id}', 'name', this.value)"
-                  class="text-sm font-bold text-brand uppercase tracking-tight bg-transparent px-1.5 py-1 rounded-lg border border-transparent hover:border-slate-300 smooth-input w-full min-w-[140px] max-w-[230px]" />
+                <input id="subjNameInput_${subj.id}" type="text" value="${escapeHtml(subj.name)}"
+                  style="width: ${calcSubjectInputWidth(subj.name)};"
+                  oninput="updateSubjectField('${subj.id}', 'name', this.value, false)"
+                  onchange="updateSubjectField('${subj.id}', 'name', this.value, true)"
+                  class="text-sm font-bold text-brand uppercase tracking-tight bg-transparent px-2 py-1 rounded-lg border border-transparent hover:border-slate-300 smooth-input shrink-0" />
               </div>
 
               <div class="flex flex-wrap xl:flex-nowrap items-center gap-1.5 text-xs shrink-0">
@@ -1250,14 +1510,13 @@
                     class="w-14 px-1.5 py-1 rounded-lg border border-slate-200 bg-white text-center smooth-input" />
                 </label>
 
-                <!-- Badges moyennes (jaune Excel pour l'élève) -->
-                <span class="avg-badge px-2 py-1 rounded-lg text-xs font-extrabold whitespace-nowrap">
+                <!-- Badge moyenne élève : vert si au-dessus de la classe, rose si en-dessous -->
+                <span id="subjAvgBadge_${subj.id}" class="${studentBadgeClass} px-2 py-1 rounded-lg text-xs font-extrabold whitespace-nowrap transition-colors">
                   Élève : <span id="subjAvgStudent_${subj.id}">${fmt(avg.student)}</span>
                 </span>
                 <span class="bg-white border border-slate-300 px-2 py-1 rounded-lg text-xs font-bold text-slate-700 whitespace-nowrap">
                   Classe : <span id="subjAvgClass_${subj.id}">${fmt(avg.classAvg)}</span>
                 </span>
-                ${!hasSubs ? `<span id="subjEvo_${subj.id}" class="whitespace-nowrap">${getGlobalEvolutionBadgeHtml(subj.grades || [])}</span>` : ''}
 
                 <button onclick="addSubSubject('${subj.id}')" class="px-2 py-1 rounded-lg border border-brand/30 bg-white hover:bg-blue-50 text-brand font-semibold transition whitespace-nowrap">
                   + Sous-matière
@@ -1290,6 +1549,8 @@
       const student = getActiveStudent();
       if (!student) return;
 
+      student.subjects = sortSubjectsStandard(student.subjects);
+
       const labels = [];
       const studentData = [];
       const classData = [];
@@ -1298,7 +1559,6 @@
 
       let sumStudent = 0, countStudent = 0;
       let sumClass = 0, countClass = 0;
-      let totalGrades = 0;
 
       for (const subj of student.subjects) {
         const avg = computeSubjectAverage(subj);
@@ -1312,12 +1572,6 @@
 
         if (avg.student !== null) { sumStudent += avg.student; countStudent++; }
         if (avg.classAvg !== null) { sumClass += avg.classAvg; countClass++; }
-
-        if (subj.subSubjects && subj.subSubjects.length > 0) {
-          for (const ss of subj.subSubjects) totalGrades += (ss.grades || []).length;
-        } else {
-          totalGrades += (subj.grades || []).length;
-        }
       }
 
       const globalStudent = countStudent > 0 ? sumStudent / countStudent : null;
@@ -1328,17 +1582,14 @@
 
       lastChartData = { labels, studentData, classData, minMaxData, trends };
 
-      // 1. Graphique combiné : Les moyennes par matière
       const barCtx = document.getElementById('barComboChart').getContext('2d');
       if (barChartInstance) barChartInstance.destroy();
       barChartInstance = new Chart(barCtx, buildBarComboConfig(lastChartData));
 
-      // 2. Graphique Radar : Radar des moyennes
       const radarCtx = document.getElementById('radarChart').getContext('2d');
       if (radarChartInstance) radarChartInstance.destroy();
       radarChartInstance = new Chart(radarCtx, buildRadarConfig(lastChartData));
 
-      // Si une modale plein écran est ouverte, la rafraîchir aussi
       if (currentFullscreenChartType) {
         renderFullscreenChart(currentFullscreenChartType);
       }
@@ -1355,8 +1606,8 @@
               type: 'line',
               label: "Moyennes de l'élève",
               data: data.studentData,
-              borderColor: '#eb5244',
-              backgroundColor: '#eb5244',
+              borderColor: '#eab308',
+              backgroundColor: '#eab308',
               borderWidth: 3,
               pointRadius: 5,
               pointHoverRadius: 7,
@@ -1453,12 +1704,12 @@
             {
               label: "Moyennes de l'élève",
               data: data.studentData.map(v => v ?? 0),
-              borderColor: '#eb5244',
-              backgroundColor: 'rgba(235, 82, 68, 0.06)',
+              borderColor: '#eab308',
+              backgroundColor: 'rgba(234, 179, 8, 0.10)',
               borderWidth: 3,
               pointRadius: 4.5,
               pointHoverRadius: 6,
-              pointBackgroundColor: '#eb5244',
+              pointBackgroundColor: '#eab308',
               pointStyle: 'circle'
             },
             {
@@ -1531,7 +1782,7 @@
         title.textContent = 'Les moyennes par matière';
         legend.innerHTML = `
           <div class="flex items-center gap-1.5">
-            <span class="w-5 h-0.5 bg-coral inline-block relative"><span class="w-2.5 h-2.5 rounded-full bg-coral inline-block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></span></span>
+            <span class="w-5 h-0.5 bg-[#eab308] inline-block relative"><span class="w-2.5 h-2.5 rounded-full bg-[#eab308] inline-block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></span></span>
             <span>Moyennes de l'élève</span>
           </div>
           <div class="flex items-center gap-1.5">
@@ -1547,7 +1798,7 @@
         title.textContent = 'Radar des moyennes';
         legend.innerHTML = `
           <div class="flex items-center gap-1.5">
-            <span class="w-5 h-0.5 bg-coral inline-block relative"><span class="w-2.5 h-2.5 rounded-full bg-coral inline-block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></span></span>
+            <span class="w-5 h-0.5 bg-[#eab308] inline-block relative"><span class="w-2.5 h-2.5 rounded-full bg-[#eab308] inline-block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></span></span>
             <span>Moyennes de l'élève</span>
           </div>
           <div class="flex items-center gap-1.5">
