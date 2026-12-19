@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercices physique-chimie 5e : grandeurs et conversions</title>
+<meta name="claude:search" content="Exercices de physique-chimie 5e : tableaux de conversion (g, L, m, m2, m3), conversions, lecture d'éprouvettes graduées, placement d'un niveau, masse et volume d'un solide, masse volumique. Valider chaque exercice, nouvel exercice avec de nouvelles données.">
+<style>
+  *{box-sizing:border-box}
+  body{font-family:Arial,Helvetica,sans-serif;max-width:900px;margin:0 auto;padding:16px;color:#222;line-height:1.5;background:#fff}
+  h1{font-size:1.4em;border-bottom:2px solid #333;padding-bottom:6px}
+  h2{font-size:1.1em;margin:0 0 8px;color:#1d4e89}
+  h3{font-size:1em;margin:14px 0 4px}
+  table.tab{border-collapse:collapse;width:100%;margin:6px 0;font-size:.9em}
+  table.tab th,table.tab td{border:1px solid #888;padding:5px 4px;text-align:center}
+  table.tab th{background:#e8eef7}
+  .rappel{background:#f2f6fb;border-left:4px solid #1d4e89;padding:8px 12px;margin:10px 0;font-size:.95em}
+  .exo{border:1px solid #d5dbe6;border-radius:12px;padding:14px;margin:18px 0;background:#fcfdff}
+  .consigne{margin:0 0 10px;color:#333}
+  .item{padding:6px 0;border-bottom:1px solid #eceff4}
+  .grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 24px}
+  input[type=text]{width:90px;padding:4px;font-size:1em;border:1px solid #aab;border-radius:5px}
+  select{padding:4px;font-size:1em}
+  .u{margin:0 6px 0 4px;color:#444}
+  .res{font-weight:bold;margin-left:6px;font-size:.92em}
+  .ok{color:#1a7f37}.ko{color:#c0392b}
+  .tubes{display:flex;flex-wrap:wrap;gap:16px;margin:8px 0}
+  .tube{border:1px solid #e0e4ec;border-radius:10px;padding:8px;background:#fff;min-width:230px;flex:1}
+  .tube svg{display:block;margin:0 auto}
+  .clic svg{cursor:crosshair}
+  .pied{display:flex;align-items:center;gap:12px;margin-top:10px}
+  button.val{padding:8px 16px;font-size:1em;cursor:pointer;border:1px solid #2e9e4f;background:#2e9e4f;color:#fff;border-radius:6px;font-weight:bold}
+  .sc{font-weight:bold}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="page">
+<h1>Physique-chimie 5e : grandeurs, conversions et mesures</h1>
+
+<h2>Tableaux de conversion</h2>
+<h3>g / L / m</h3>
+<table class="tab">
+  <tr><th>kilo (k)</th><th>hecto (h)</th><th>déca (da)</th><th>g / L / m</th><th>déci (d)</th><th>centi (c)</th><th>milli (m)</th></tr>
+  <tr style="height:38px"><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<h3>m²</h3>
+<table class="tab">
+  <tr><th colspan="2">km²</th><th colspan="2">hm²</th><th colspan="2">dam²</th><th colspan="2">m²</th><th colspan="2">dm²</th><th colspan="2">cm²</th><th colspan="2">mm²</th></tr>
+  <tr style="height:38px"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<h3>m³</h3>
+<table class="tab">
+  <tr><th colspan="3">km³</th><th colspan="3">hm³</th><th colspan="3">dam³</th><th colspan="3">m³</th><th colspan="3">dm³</th><th colspan="3">cm³</th><th colspan="3">mm³</th></tr>
+  <tr style="height:38px"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<p class="rappel">1 dm³ = 1 L et 1 cm³ = 1 mL.</p>
+
+<section class="exo" id="e0"></section>
+<section class="exo" id="e1"></section>
+<section class="exo" id="e2"></section>
+<section class="exo" id="e3"></section>
+<section class="exo" id="e4"></section>
+</main>
+
+<script>
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a, pick=a=>a[R(0,a.length-1)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=x=>String(Number(Number(x).toPrecision(12))).replace('.',',');
+const parse=s=>{s=s.trim().replace(/\s/g,'').replace(',','.');if(s==='')return null;const n=Number(s);return isNaN(n)?null:n};
+const close=(a,b)=>a!==null&&Math.abs(a-b)<=Math.max(Math.abs(b)*1e-6,1e-9);
+const NS='http://www.w3.org/2000/svg';
+function div(cls,parent){const d=document.createElement('div');if(cls)d.className=cls;if(parent)parent.appendChild(d);return d}
+
+/* ligne avec champ numérique */
+function numRow(parent,label,unit,ans,expl){
+  const d=div('item',parent);
+  d.append(document.createTextNode(label));
+  const inp=document.createElement('input');inp.type='text';inp.autocomplete='off';inp.inputMode='decimal';d.appendChild(inp);
+  const u=document.createElement('span');u.className='u';u.textContent=unit;d.appendChild(u);
+  const res=document.createElement('span');res.className='res';d.appendChild(res);
+  return{res,get:()=>parse(inp.value),ok:v=>close(v,ans),corr:fmt(ans)+' '+unit+(expl?' ('+expl+')':'')};
+}
+
+/* éprouvette en SVG : B = valeur d'une grande graduation, n = intervalles entre deux grandes, 5 grandes graduations */
+const H0=220,HH=200;
+function tubeSVG(B,n,unit,level){
+  const d=B/n,max=5*B;
+  const yv=v=>H0-HH*v/max;
+  let s='<svg viewBox="0 0 150 250" width="150" height="250" xmlns="'+NS+'">';
+  if(level!==null&&level>0)s+='<rect x="30" y="'+yv(level)+'" width="40" height="'+(H0-yv(level))+'" fill="#9fd3ff"/>';
+  s+='<rect x="30" y="20" width="40" height="'+HH+'" fill="none" stroke="#333" stroke-width="2"/>';
+  for(let k=0;k<=5*n;k++){
+    const v=k*d,major=k%n===0,y=yv(v);
+    s+='<line x1="70" y1="'+y+'" x2="'+(70+(major?16:8))+'" y2="'+y+'" stroke="#333" stroke-width="'+(major?1.6:1)+'"/>';
+    if(major&&k>0)s+='<text x="90" y="'+(y+4)+'" font-size="12" fill="#222">'+fmt(v)+'</text>';
+  }
+  if(level!==null&&level>0)s+='<line x1="26" y1="'+yv(level)+'" x2="74" y2="'+yv(level)+'" stroke="#d93a3a" stroke-width="2"/>';
+  s+='<text x="75" y="14" font-size="12" font-weight="bold" fill="#1d4e89" text-anchor="middle">'+unit+'</text></svg>';
+  return s;
+}
+const TUBES=[[10,5],[20,4],[50,5],[5,10],[10,10],[100,10],[20,10],[10,2]];
+function tubeParams(){const [B,n]=pick(TUBES);return{B,n,d:B/n,unit:pick(['mL','mL','cL'])}}
+
+/* familles d'unités : exposant de 10 par rapport à l'unité de base */
+const MASS=[['kg',3],['hg',2],['dag',1],['g',0],['dg',-1],['cg',-2],['mg',-3]];
+const CAP=[['hL',2],['daL',1],['L',0],['dL',-1],['cL',-2],['mL',-3],['m³',3],['dm³',0],['cm³',-3],['mm³',-6]];
+
+const EX=[
+ { title:'Exercice 1 : convertir les grandeurs',
+   consigne:'Convertis (masses, capacités, et volumes en capacités). Rappel : 1 dm³ = 1 L et 1 cm³ = 1 mL.',
+   gen(){
+     const list=[];
+     const LIT=CAP.filter(u=>!u[0].includes('³')),VOL=CAP.filter(u=>u[0].includes('³'));
+     const types=shuf(['m','m','m','m','c','c','c','x','x','x','x','x']);
+     let guard=0;
+     while(list.length<12&&guard++<5000){
+       const ty=types[list.length];
+       let a,b;
+       if(ty==='m'){a=pick(MASS);b=pick(MASS)}
+       else if(ty==='c'){a=pick(LIT);b=pick(LIT)}
+       else{const x=pick(LIT),y=pick(VOL);if(Math.random()<.5){a=x;b=y}else{a=y;b=x}}
+       const [f,ef]=a,[t,et]=b;
+       if(f===t)continue;
+       const k=ef-et;if(Math.abs(k)>6)continue;
+       const dec=pick([0,0,1,2]),N=R(1,999);
+       const v=N/Math.pow(10,dec),ans=N*Math.pow(10,k-dec);
+       if(ans<1e-4||ans>1e7)continue;
+       if(list.some(x=>x.f===f&&x.t===t))continue;
+       const expl=k>0?'1 '+f+' = '+fmt(Math.pow(10,k))+' '+t+', donc on multiplie par '+fmt(Math.pow(10,k)):k<0?'1 '+t+' = '+fmt(Math.pow(10,-k))+' '+f+', donc on divise par '+fmt(Math.pow(10,-k)):'même valeur';
+       list.push({f,t,v,ans,expl});
+     }
+     return list;
+   },
+   draw(body,s){const g=div('grille',body);return s.map(x=>numRow(g,fmt(x.v)+' '+x.f+' = ',x.t,x.ans,x.expl))}
+ },
+ { title:'Exercice 2 : lire un volume et la valeur d\'une division',
+   consigne:'Pour chaque éprouvette, donne la valeur d\'une division, puis le volume de liquide. Valeur d\'une division = écart entre deux grandes graduations ÷ nombre d\'intervalles entre elles.',
+   gen(){return[0,1,2,3].map(()=>{const p=tubeParams();const lv=p.d*R(Math.ceil(p.n*1.2),5*p.n-1);return Object.assign(p,{level:lv})})},
+   draw(body,s){const w=div('tubes',body),out=[];
+     s.forEach((p,i)=>{const t=div('tube',w);const sv=div('',t);sv.innerHTML=tubeSVG(p.B,p.n,p.unit,p.level);
+       const nm=div('',t);nm.innerHTML='<b>Éprouvette '+(i+1)+'</b>';
+       out.push(numRow(t,'Valeur d\'une division : ',p.unit,p.d,fmt(p.B)+' ÷ '+p.n));
+       out.push(numRow(t,'Volume : ',p.unit,p.level))});
+     return out}
+ },
+ { title:'Exercice 3 : placer un niveau',
+   consigne:'Clique sur l\'éprouvette à la hauteur demandée (le trait se place sur la graduation la plus proche).',
+   gen(){return[0,1].map(()=>{const p=tubeParams();const tg=p.d*R(Math.ceil(p.n*1.2),5*p.n-1);return Object.assign(p,{target:tg,val:null})})},
+   draw(body,s){const w=div('tubes',body),out=[];
+     s.forEach(p=>{const t=div('tube clic',w);const q=div('',t);q.innerHTML='Indique le niveau <b>'+fmt(p.target)+' '+p.unit+'</b>.';
+       const sv=div('',t);const res=document.createElement('span');res.className='res';
+       const redraw=()=>{sv.innerHTML=tubeSVG(p.B,p.n,p.unit,p.val);const el=sv.querySelector('svg');
+         el.addEventListener('click',e=>{const r=el.getBoundingClientRect();const y=(e.clientY-r.top)*(250/r.height);
+           let v=(H0-y)/HH*5*p.B;v=Math.round(v/p.d)*p.d;v=Math.max(0,Math.min(5*p.B,v));p.val=Number(v.toPrecision(10));redraw()})};
+       redraw();t.appendChild(res);
+       out.push({res,get:()=>p.val,ok:v=>v!==null&&Math.abs(v-p.target)<p.d/100,corr:fmt(p.target)+' '+p.unit})});
+     return out}
+ },
+ { title:'Exercice 4 : masse et volume d\'un solide',
+   consigne:'Un solide est posé sur une balance, puis plongé dans une éprouvette contenant de l\'eau. Calcule sa masse et son volume.',
+   gen(){const m1=5*R(20,60),dm=5*R(4,24),v1=10*R(10,20),dv=5*R(2,16);return{m1,m2:m1+dm,v1,v2:v1+dv,dm,dv}},
+   draw(body,s){const p=div('consigne',body);
+     p.innerHTML='Balance : <b>'+s.m1+' g</b> sans le solide, <b>'+s.m2+' g</b> avec le solide.<br>Éprouvette : le niveau de l\'eau passe de <b>'+s.v1+' mL</b> à <b>'+s.v2+' mL</b>.';
+     return[numRow(body,'Masse du solide : ','g',s.dm,s.m2+' − '+s.m1),numRow(body,'Volume du solide : ','mL',s.dv,s.v2+' − '+s.v1)]}
+ },
+ { title:'Exercice 5 : masse volumique et comparaison',
+   consigne:'On mesure la masse de 100 mL de liquide. 1 mL = 1 cm³. Un cm³ d\'eau pèse 1 g.',
+   gen(){const L=[['alcool',79],['huile',91],['lait',103],['eau salée',105],['glycérine',126],['essence',74],['miel',142],['sirop',132]];
+     const [a,b]=shuf(L).slice(0,2);const f=x=>({n:x[0],m:x[1]+R(-30,30)/10});
+     const A=f(a),B=f(b);return{A,B}},
+   draw(body,s){const out=[];
+     [s.A,s.B].forEach(x=>out.push(numRow(body,x.n.charAt(0).toUpperCase()+x.n.slice(1)+' : '+fmt(x.m)+' g pour 100 mL. Masse de 1 cm³ : ','g',x.m/100,fmt(x.m)+' ÷ 100')));
+     const d=div('item',body);d.append(document.createTextNode('Le liquide le plus léger par cm³ est : '));
+     const sel=document.createElement('select');const opts=['','l\'eau',s.A.n,s.B.n];
+     opts.forEach((o,i)=>{const op=document.createElement('option');op.value=o;op.textContent=i?o:'-- choisir --';sel.appendChild(op)});d.appendChild(sel);
+     const res=document.createElement('span');res.className='res';d.appendChild(res);
+     const cand=[['l\'eau',1],[s.A.n,s.A.m/100],[s.B.n,s.B.m/100]].sort((x,y)=>x[1]-y[1])[0][0];
+     out.push({res,get:()=>sel.value,ok:v=>v===cand,corr:cand});
+     return out}
+ }
+];
+
+const state=[];
+function mount(i){
+  const el=document.getElementById('e'+i);el.innerHTML='';
+  const h=document.createElement('h2');h.textContent=EX[i].title;el.appendChild(h);
+  const c=document.createElement('p');c.className='consigne';c.textContent=EX[i].consigne;el.appendChild(c);
+  const body=div('',el);
+  const s=EX[i].gen();
+  const items=EX[i].draw(body,s);
+  const pied=div('pied',el);
+  const b=document.createElement('button');b.className='val';b.type='button';b.textContent='Valider';
+  const sc=document.createElement('span');sc.className='sc';
+  pied.append(b,sc);
+  b.addEventListener('click',()=>{let bons=0;
+    items.forEach(it=>{const ok=it.ok(it.get());if(ok)bons++;
+      it.res.textContent=ok?'Juste':'Faux, réponse : '+it.corr;it.res.className='res '+(ok?'ok':'ko')});
+    sc.textContent=bons+' / '+items.length});
+  state[i]=items;
+}
+function buildAll(){for(let i=0;i<EX.length;i++)mount(i)}
+buildAll();
+</script>
+
+<script>
+/* Barre commune : nouvel exercice par partie, nouveaux exercices (page), export PDF */
+(function(){
+const css=`.tb-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin:12px auto;max-width:900px;padding:0 10px;font:15px/1.3 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.tb-b{font:600 15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;border-radius:10px;padding:8px 14px;cursor:pointer;border:2px solid #2f5bd3;background:#fff;color:#2f5bd3;box-shadow:none;margin:0;text-shadow:none;letter-spacing:0;width:auto;height:auto;min-height:0;transform:none}
+.tb-b.p{background:#2f5bd3;color:#fff}.tb-b:disabled{opacity:.5;cursor:default}
+.tb-sec{display:flex;justify-content:flex-end;margin:0 0 6px}.tb-sec .tb-b{font-size:13px;padding:5px 10px}
+.tb-msg{width:100%;text-align:center;font:14px system-ui,sans-serif;color:#555;min-height:0}
+.tb-m{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px}
+.tb-m>div{background:#fff;color:#1d1d1f;border-radius:14px;padding:18px;max-width:380px;font:16px/1.4 system-ui,sans-serif;text-align:left}
+.tb-m p{margin:0 0 10px}.tb-m .tb-b{margin:4px 6px 0 0}`;
+const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+const stop=e=>e.stopPropagation();
+let dlP=null;
+const getDl=()=>{if(!dlP&&window.claude&&window.claude.use)dlP=window.claude.use('downloads').catch(()=>null);return dlP||Promise.resolve(null)};
+setTimeout(getDl,0);
+let O={},msgEl=null;
+function btn(label,cls,fn){const b=document.createElement('button');b.type='button';b.className='tb-b'+(cls?' '+cls:'');b.textContent=label;b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();fn(b)});return b}
+function confirmBox(text,yes){
+  const m=document.createElement('div');m.className='tb-m';m.addEventListener('click',stop);
+  const d=document.createElement('div');
+  const p=document.createElement('p');p.innerHTML='<b></b>';p.firstChild.textContent=text;
+  const p2=document.createElement('p');p2.style.cssText='color:#666;font-size:14px';p2.textContent='Les réponses en cours seront effacées.';
+  d.append(p,p2,btn('Oui, on recommence','p',()=>{m.remove();yes()}),btn('Annuler','',()=>m.remove()));
+  m.appendChild(d);document.body.appendChild(m);
+}
+function decorate(){
+  if(!O.sections)return;
+  [...document.querySelectorAll(O.sections.selector)].forEach((el,i)=>{
+    if(el.querySelector(':scope > .tb-sec'))return;
+    const w=document.createElement('div');w.className='tb-sec';w.addEventListener('click',stop);
+    w.appendChild(btn(O.sections.label||'🔄 Nouvel exercice','',()=>confirmBox('Tirer un nouvel exercice pour cette partie ?',()=>{O.sections.regen(i,el);decorate()})));
+    el.insertBefore(w,el.firstChild);
+  });
+}
+function say(t){if(msgEl)msgEl.textContent=t||''}
+function loadLib(){
+  if(window.html2pdf)return Promise.resolve();
+  return new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';s.onload=ok;s.onerror=()=>ko(new Error('lib'));document.head.appendChild(s)});
+}
+async function pdf(b){
+  b.disabled=true;say('Préparation du PDF…');
+  try{
+    const dl=await getDl();
+    if(!dl){say("Export PDF indisponible dans cette vue. Ouvre la page sur claude.ai depuis un navigateur.");return}
+    await loadLib();
+    const blob=await window.html2pdf().set({margin:[8,8,10,8],image:{type:'jpeg',quality:.95},
+      html2canvas:{scale:2,scrollX:0,scrollY:0,backgroundColor:'#ffffff',useCORS:true,
+        ignoreElements:e=>!!(e.classList&&(e.classList.contains('tb-bar')||e.classList.contains('tb-sec')||e.classList.contains('tb-m')))},
+      jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+      pagebreak:{mode:['css','legacy'],avoid:['.exo','.item']}}).from(O.target()).outputPdf('blob');
+    await dl.save({filename:O.filename+'.pdf',data:blob});
+    say('PDF prêt.');
+  }catch(e){
+    const c=e&&e.code;
+    say(c==='declined'?'Téléchargement annulé.':c==='rate_limited'?'Une fenêtre est déjà ouverte, réessaie dans un instant.':c==='host_unavailable'?"Cette appli ne peut pas enregistrer de fichier : ouvre la page dans un navigateur.":"L'export PDF n'a pas marché. Réessaie.");
+  }finally{b.disabled=false}
+}
+window.TB={decorate,init(o){
+  O=o;
+  const bar=document.createElement('div');bar.className='tb-bar';bar.addEventListener('click',stop);
+  bar.appendChild(btn(o.allLabel,'p',()=>confirmBox('Tout effacer et tirer de nouveaux exercices sur toute la page ?',()=>{o.regenAll();decorate();window.scrollTo(0,0)})));
+  bar.appendChild(btn('📄 Exporter en PDF','',pdf));
+  msgEl=document.createElement('div');msgEl.className='tb-msg';bar.appendChild(msgEl);
+  const at=o.at();at.after(bar);decorate();
+}};
+})();
+</script>
+<script>TB.init({at:()=>document.querySelector('h1'),regenAll:buildAll,allLabel:'🔄 Nouveaux exercices',filename:'Physique-chimie 5e - grandeurs et conversions',target:()=>document.getElementById('page'),
+ sections:{selector:'.exo',label:'🔄 Nouvel exercice',regen:i=>mount(i)}});</script>
+</body>
+</html>
