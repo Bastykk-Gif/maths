@@ -265,7 +265,7 @@ window.TB={decorate,init(o){
   O=o;
   const bar=document.createElement('div');bar.className='tb-bar';bar.addEventListener('click',stop);
   bar.appendChild(btn(o.allLabel,'p',()=>confirmBox('Tout effacer et tirer de nouveaux exercices sur toute la page ?',()=>{o.regenAll();decorate();window.scrollTo(0,0)})));
-  bar.appendChild(btn('📄 Exporter en PDF','',pdf));
+  if(window.claude&&window.claude.use)bar.appendChild(btn('📄 Exporter en PDF','',pdf));
   msgEl=document.createElement('div');msgEl.className='tb-msg';bar.appendChild(msgEl);
   const at=o.at();at.after(bar);decorate();
 }};
