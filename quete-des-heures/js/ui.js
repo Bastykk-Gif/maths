@@ -59,3 +59,11 @@ export function lockPanel({fields,ok,quit}){const p=$('panel');p.innerHTML='<div
   const type=k=>{if(k==='⌫')I[s].value=I[s].value.slice(0,-1);else if(k==='➡')sel((s+1)%I.length);else{if(I[s].value.length>=mx){if(s<I.length-1)sel(s+1);else I[s].value=''}I[s].value+=k;if(mx===2&&s===0&&(I[0].value.length===2||(fields[0]==='h'&&+k>2)))sel(1)}Au.play('ui',{v:.5})};p.querySelectorAll('#pad button').forEach(b=>b.onclick=()=>type(b.textContent));const go=()=>{if(I.some(e=>e.value==='')){const v=I.findIndex(e=>e.value==='');sel(v);return toast('Il manque les '+(fields[v]==='h'?'heures':fields[v]==='min'?'minutes':fields[v])+' !')};ok(I.map(e=>+e.value),()=>{I.forEach(e=>e.value='');sel(0)})};p.querySelector('.ok').onclick=go;p.querySelector('.no').onclick=quit;
   return{key(e){const m=/^(?:Digit|Numpad)(\d)$/.exec(e.code);if(m)type(m[1]);else if(/^\d$/.test(e.key))type(e.key);else if(e.code==='Backspace')type('⌫');else if(e.code==='Tab'||e.code==='ArrowRight'){e.preventDefault();type('➡')}else if(e.code==='Enter'||e.code==='NumpadEnter')go();else if(e.code==='Escape')quit()}}}
 export const closePanel=()=>{show('panel',0);document.body.classList.remove('pan')};
+
+/* écran de chargement */
+const TIPS=['1 heure = 60 minutes. 1 minute = 60 secondes.','Une demi-heure, c\'est 30 minutes. Un quart d\'heure, c\'est 15.','Les coffres secrets donnent un cœur de plus.','La grande aiguille montre les minutes.','Roule pour passer à travers les attaques.','Bloqué ? Un indice coûte 10 secondes.','Pour dépasser l\'heure, va d\'abord jusqu\'à 60.','Chaque monde bat son propre record.','De 100 à 60, il y a 40 : 100 min, c\'est 1 h 40.'];
+let lk=0,lt_=Math.floor(Math.random()*TIPS.length);
+export const LD={
+  on(t,i,p=0){lk=p;$('ldt').textContent=t;$('ldi').textContent=i;$('ldp').textContent=TIPS[lt_=(lt_+1)%TIPS.length];const b=$('ldb');b.style.transition='none';b.style.width=p*100+'%';b.offsetWidth;b.style.transition='';this.set(p);$('ld').classList.add('on')},
+  set(p){lk=Math.max(lk,Math.min(1,p));$('ldb').style.width=lk*100+'%';$('ldn').textContent='Chargement\u00a0: '+Math.round(lk*100)+'\u00a0%'},
+  off(){$('ld').classList.remove('on')}};

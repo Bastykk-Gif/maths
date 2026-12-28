@@ -218,7 +218,7 @@ function decor(w,S,I,B,obst,seed,stones,RG,far){
   return live;
 }
 /* ---------- construction d'un monde ---------- */
-export async function buildWorld(w,seed){
+export async function buildWorld(w,seed,P=async()=>{}){
   uSnow.value=w.ice?1:0;const S=new T.Group,r=rng(seed*977+13),I=[],B=[];const obst=[];
   let x=0,z=0,y=0,h=0;const turn=[0,.55,-.5,-.65,.6,.45,-.35,0];
   w.isl.forEach((d,k)=>{if(k){const p=I[k-1];h+=turn[k%8]*(seed%2?1:-1);const a=clamp(h,-1,1),L=p.r+d.r+9.5;x=p.x+Math.sin(a)*L;z=p.z-Math.cos(a)*L;y=p.y+(k===w.isl.length-1?2.5:(r()*3-.8))}I.push({...d,x,z,y,s:r()*50,k:d.k,ways:[],flat:d.k==='boss'||w.id==='w6',plaza:d.k==='boss'?9:4.6,i:k})});
@@ -229,7 +229,7 @@ export async function buildWorld(w,seed){
     const b={k:'bonus',r:9,x:best.X,z:best.Z,y:p.y+1.5,s:9,ways:[],plaza:3,i:I.length};I.push(b);mk(p,b,{bonus:true});
   }
   const[gm,cm]=await Promise.all([groundMat(w),cliffMat(w)]);if(w.sea==='lava')await tex('lava.jpg');
-  const inner=(i,min,max)=>{for(let t=0;t<60;t++){const a=r()*6.283,R=lerp(min,max,Math.sqrt(r())),X=i.x+Math.cos(a)*R,Z=i.z+Math.sin(a)*R;if(pathAt(i,X,Z)>.02)continue;if(i.ways.some(b=>Math.hypot(b[0]-X,b[1]-Z)<4.5))continue;if(obst.some(o=>Math.hypot(o.x-X,o.z-Z)<o.r+1.4))continue;return[X,Z]}return null};
+  await P(.4);const inner=(i,min,max)=>{for(let t=0;t<60;t++){const a=r()*6.283,R=lerp(min,max,Math.sqrt(r())),X=i.x+Math.cos(a)*R,Z=i.z+Math.sin(a)*R;if(pathAt(i,X,Z)>.02)continue;if(i.ways.some(b=>Math.hypot(b[0]-X,b[1]-Z)<4.5))continue;if(obst.some(o=>Math.hypot(o.x-X,o.z-Z)<o.r+1.4))continue;return[X,Z]}return null};
   const trees={},rocks={},fl=[[],[],[]],mush=[],breaks=[];const bl=[];
   for(const i of I){
     const[t,c]=islandGeo(i,w);const a=new T.Mesh(t,gm),b=new T.Mesh(c,cm);a.receiveShadow=true;b.receiveShadow=true;S.add(a,b);i.mesh=a;
@@ -247,7 +247,7 @@ export async function buildWorld(w,seed){
     if(w.fall&&i.k!=='bonus')for(let k=0,c=0;k<14&&c<2;k++){const a=r()*6.283,X=i.x+Math.cos(a)*rim(i,a),Z=i.z+Math.sin(a)*rim(i,a);if(B.some(b=>[b.p,b.q].some(q=>Math.hypot(q[0]-X,q[1]-Z)<7)))continue;c++;const o=F.fall(lerp(2.2,4.2,r()),24,A.t['noise.jpg'],uTime,...w.fall);o.position.set(X,gy(i,X,Z)-.35,Z);o.rotation.y=Math.PI/2-a;o.frustumCulled=false;S.add(o)}
   const den=(w.bladeN===undefined?1:w.bladeN)*(boss?.5:1)*A.low;const nG=Math.round(i.r*i.r*(w.id==='w1'||w.id==='w2'?15:8)*den);const L=[];for(let k=0;k<nG;k++){const a=r()*6.283,R=Math.sqrt(r())*(i.r+.5),X=i.x+Math.cos(a)*R,Z=i.z+Math.sin(a)*R;if(pathAt(i,X,Z)>.3||obst.some(o=>!o.brk&&Math.hypot(o.x-X,o.z-Z)<o.r*.95))continue;{const q=lerp(.5,.95,r())*(.72+.5*smooth(-.5,.7,N2(X*1.7,Z*1.7)));L.push(M4(X,gy(i,X,Z)-.04,Z,r()*6.28,q*1.05,q*(w.id==='w1'?.95:1.1)))}}bl.push([i,L]);
   }
-  for(const n in trees)S.add(instances(n,trees[n],{wind:!/gearpost|cactus|giant/.test(n),tint:(w.tints||{})[n]}));
+  await P(.55);for(const n in trees)S.add(instances(n,trees[n],{wind:!/gearpost|cactus|giant/.test(n),tint:(w.tints||{})[n]}));
   const rm=patch(new T.MeshStandardMaterial({map:cm.map,normalMap:cm.normalMap,roughness:.93,vertexColors:true,...(w.sea==='lava'?{emissive:'#ff7a30',emissiveMap:cm.map,emissiveIntensity:.5}:{})}));const RG=[F.rock(3),F.rock(8,{sx:1.3,sy:.6}),F.rock(12,{sy:1.25,sx:.8,sz:.85}),F.rock(17,{sx:1.1,sz:.8})];const stones=(g,L,sh=true)=>{const o=new T.InstancedMesh(g,rm,L.length);L.forEach((m,k)=>o.setMatrixAt(k,m));o.castShadow=sh;o.receiveShadow=true;o.computeBoundingSphere();return o};for(const n in rocks)S.add(stones(RG[n],rocks[n]));
   const bm=sway(new T.MeshStandardMaterial({map:A.t['herbe.png'],alphaTest:.36,alphaToCoverage:true,roughness:.85,side:T.DoubleSide,color:new T.Color(2.3,2.3,2.3)}),'.22',1),bg=bladeGeo(),ca=new T.Color(w.blade[0]),cb=new T.Color(w.blade[1]);
   const grass=[];for(const[i,L]of bl){if(!L.length)continue;const o=new T.InstancedMesh(bg,bm,L.length);const col=new T.Color;bm.emissive.set(w.glowGrass||'#000');L.forEach((m,k)=>{o.setMatrixAt(k,m);const e=m.elements,q=clamp(.5+.45*N2(e[12]*2,e[14]*2)+(r()-.5)*.35,0,1);o.setColorAt(k,col.copy(ca).lerp(cb,q))});o.receiveShadow=true;o.computeBoundingSphere();o.userData.i=i;S.add(o);grass.push(o)}
@@ -255,14 +255,15 @@ export async function buildWorld(w,seed){
     w.flowers.forEach((c,k)=>{if(!fl[k].length)return;for(const[g,m]of[[fg,new T.MeshStandardMaterial({color:c,roughness:.6,emissive:c,emissiveIntensity:w.glowGrass?1.1:.12})],[st,new T.MeshStandardMaterial({color:'#4c8f3a'})],[ce,new T.MeshStandardMaterial({color:'#ffb000'})]]){const o=new T.InstancedMesh(g,sway(m,'.06',0),fl[k].length);fl[k].forEach((q,j)=>o.setMatrixAt(j,q));o.computeBoundingSphere();S.add(o)}})}
   if(mush.length){const cap=new T.SphereGeometry(.6,18,10,0,6.283,0,1.6).scale(1,.75,1).translate(0,.7,0),stem=new T.CylinderGeometry(.16,.24,.8,10).translate(0,.4,0);const dots=mergeGeometries([[0,1.13,0],[.33,.98,.1],[-.25,1,.24],[.05,.95,-.4],[-.4,.86,-.15]].map(p=>new T.SphereGeometry(.09,7,5).translate(...p)));for(const[g,m]of[[cap,new T.MeshStandardMaterial({color:'#6a5cff',emissive:'#4a3cff',emissiveIntensity:.55,roughness:.5})],[stem,new T.MeshStandardMaterial({color:'#e8e0d0'})],[dots,new T.MeshStandardMaterial({color:'#d8fbff',emissive:'#9ff',emissiveIntensity:1})]]){const o=new T.InstancedMesh(g,m,mush.length);mush.forEach((q,j)=>o.setMatrixAt(j,q));o.castShadow=true;o.computeBoundingSphere();S.add(o)}}
   if(w.ice){const im=new T.MeshStandardMaterial({color:'#9fdcff',roughness:.12,metalness:.1,emissive:'#3a8fe0',emissiveIntensity:.35,transparent:true,opacity:.85,flatShading:true});for(const i of I){if(i.k==='boss')continue;for(let k=0;k<3;k++){const p=inner(i,i.r*.7,i.r);if(!p)continue;const g=new T.Group;for(let j=0;j<4;j++){const m=new T.Mesh(new T.ConeGeometry(.35,lerp(1.4,3.4,r()),6),im);m.position.set((r()-.5)*1.1,.8,(r()-.5)*1.1);m.rotation.set((r()-.5)*.6,r()*3,(r()-.5)*.6);g.add(m)}g.position.set(p[0],gy(i,...p)-.2,p[1]);S.add(g);obst.push({x:p[0],z:p[1],r:.9})}}}
-  // îlots lointains
+  await P(.7);// îlots lointains
+
   const SPIRE=F.rock(5,{sy:1.5,spire:1,tile:.8});const far=[];const lo=I[I.length-2];for(let k=0;k<16;k++){const a=k/16*6.283+r()*.3,R=lerp(75,170,r());const cxz=I[Math.floor(r()*I.length)];const X=cxz.x+Math.cos(a)*R,Z=cxz.z+Math.sin(a)*R;if(I.some(i=>Math.hypot(i.x-X,i.z-Z)<i.r+26))continue;const g=new T.Group;{const L=[];for(let j=0;j<4;j++){const a=j*1.7+r(),q=j?5.5:0;L.push(M4(Math.cos(a)*q,j?2.4:5,Math.sin(a)*q,r()*6,j?lerp(2.4,4.4,r()):lerp(5,8,r())))}g.add(stones(SPIRE,L,false));const t=[];for(let j=0;j<7;j++){const a=j*.9+r()*.4,q=7.5+r()*2;t.push(M4(Math.cos(a)*q,.2,Math.sin(a)*q,r()*6,lerp(.7,1.15,r())))}const tn=w.trees[k%w.trees.length];g.add(instances(tn,t,{tint:(w.tints||{})[tn],shadow:false}))}const q={x:0,z:0,y:0,r:11,s:r()*50,ways:[],flat:true};const c=new T.Mesh(islandGeo(q,w)[1],cm);c.position.y=.3;g.add(c);g.position.set(X,lerp(-10,22,r()),Z);S.add(g);far.push({g,y:g.position.y,s:r()*9})}
   const towers=makeTower();const last=I[w.isl.length-1],pr=I[w.isl.length-2];const dl=Math.hypot(last.x-pr.x,last.z-pr.z);towers.position.set(last.x+(last.x-pr.x)/dl*95,-6,last.z+(last.z-pr.z)/dl*95);if(w.id==='w6')towers.position.set(last.x+(last.x-pr.x)/dl*62,-14,last.z+(last.z-pr.z)/dl*62);towers.lookAt(last.x,-14*(w.id==='w6')-6*(w.id!=='w6'),last.z);S.add(towers);
   // planches des ponts
   const pg=new T.BoxGeometry(3.9,.22,.82),pm=new T.MeshStandardMaterial({map:A.t['wood.jpg'],normalMap:A.t['wood_n.jpg'],roughness:.8});const cm2=new T.MeshStandardMaterial({color:'#ffe9a0',emissive:'#ffb020',emissiveIntensity:.9});
   for(const b of B){b.n=Math.floor(b.len/.95);b.mesh=new T.InstancedMesh(pg,b.bonus?new T.MeshStandardMaterial({color:'#bfa8ff',emissive:'#7a4cff',emissiveIntensity:.7,transparent:true,opacity:.85}):pm,b.n);b.mesh.castShadow=b.mesh.receiveShadow=true;b.mesh.frustumCulled=false;b.mesh.visible=false;S.add(b.mesh);
     b.ya=gy(b.a,...b.p);b.yb=gy(b.b,...b.q);b.yaw=Math.atan2(b.ux,b.uz);b.posts=new T.Group;for(const[e,yy]of[[b.p,b.ya],[b.q,b.yb]])for(const s of[-1,1]){const px=e[0]+b.uz*s*2.3,pz=e[1]-b.ux*s*2.3;const m=new T.Mesh(new T.CylinderGeometry(.18,.24,2,8),pm);m.position.set(px,yy+.8,pz);m.castShadow=true;const l=new T.Mesh(new T.SphereGeometry(.24,12,10),cm2);l.position.set(px,yy+1.95,pz);b.posts.add(m,l)}S.add(b.posts);}
-  const live=decor(w,S,I,B,obst,seed,stones,RG,far);
+  await P(.82);const live=decor(w,S,I,B,obst,seed,stones,RG,far);
   return{live,S,I,B,obst,breaks,grass,far,tower:towers,w,N:w.isl.length};
 }
 export function setBridge(b,k){ // k 0..1 : les planches arrivent en volant

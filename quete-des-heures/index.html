@@ -17,10 +17,19 @@ button:focus-visible,input:focus-visible{outline:3px solid #7fd8ff;outline-offse
 .b:active{transform:translateY(3px);box-shadow:0 1px 0 #a86a10}
 .b.s{background:linear-gradient(#5a7bea,#3450b8);color:#fff;box-shadow:0 4px 0 #1f3180,0 8px 18px rgba(0,0,0,.3)}
 .hide{display:none!important}
+#ld{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:radial-gradient(circle at 50% 42%,#3d55c4,#1d2766 55%,#10163c);opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
+#ld.on{opacity:1;visibility:visible;transition:opacity .15s}
+#ldi{font-size:84px;line-height:1.1;animation:ldi 1.1s infinite alternate ease-in-out;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}@keyframes ldi{from{transform:translateY(6px) rotate(-9deg)}to{transform:translateY(-10px) rotate(9deg)}}
+#ldt{font:400 clamp(30px,6vw,56px)/1.05 "Lilita One","Baloo 2",sans-serif;color:var(--or);text-shadow:0 4px 0 #0005}
+#ldo{width:min(440px,78vw);height:24px;border-radius:14px;background:rgba(8,12,38,.7);border:3px solid #fff;overflow:hidden;position:relative}
+#ldb{display:block;height:100%;width:0;background:linear-gradient(#ffe48a,#f5b52e);transition:width .35s;position:relative;overflow:hidden}
+#ldo::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);animation:ldo 1.3s infinite linear;transform:translateX(-100%)}@keyframes ldo{to{transform:translateX(100%)}}
+#ldn{font-size:20px}#ldp{max-width:520px;min-height:2.7em;font-size:17px;color:#cfe0ff}
 h1,h2,.t{font-family:"Lilita One","Baloo 2",sans-serif;font-weight:400;letter-spacing:.01em}
 </style>
 </head>
 <body>
+<div id="ld" class="on" role="status"><div id="ldi">⏰</div><div id="ldt">La Quête des Heures</div><div id="ldo"><i id="ldb"></i></div><div id="ldn">Chargement...</div><div id="ldp">La première fois est un peu plus longue.</div></div>
 <canvas id="c" tabindex="0" aria-label="Jeu La Quête des Heures"></canvas>
 
 <style>
@@ -111,7 +120,7 @@ table{width:100%;border-collapse:collapse;font-size:15px;text-align:left}td,th{p
 @media(max-height:480px){#q{width:calc(100vw - 390px)}#qb span{display:none}#toast{bottom:14px;font-size:15px;max-width:44vw}#qh{width:44vw;bottom:8px;font-size:14px;padding:4px 10px}#qh svg{max-height:66px}#joy{width:120px;height:120px}#joy i{left:33px;top:33px}#panel{bottom:6px;padding:5px 12px}#pad{margin:4px 0;gap:4px}#pad button{padding:1px 0;font-size:18px}#panel .r button{padding:4px 11px;font-size:16px}#panel input{font-size:22px}}
 @media(prefers-reduced-motion:reduce){#dlg::after{animation:none}}
 </style>
-<div id="title" class="scr"><h1><small>La Quête des</small>HEURES</h1><div><div id="load"><i></i></div><div id="splash" class="hide">Appuie pour commencer</div><div id="tb" class="row hide"><button class="b" id="play">Jouer</button><button class="b s hide" id="newg">Nouvelle partie</button></div><p id="lerr" style="margin:8px 0 0;text-shadow:0 2px 5px #000"></p></div></div>
+<div id="title" class="scr"><h1><small>La Quête des</small>HEURES</h1><div><div id="load" class="hide"><i></i></div><div id="splash" class="hide">Appuie pour commencer</div><div id="tb" class="row hide"><button class="b" id="play">Jouer</button><button class="b s hide" id="newg">Nouvelle partie</button></div><p id="lerr" style="margin:8px 0 0;text-shadow:0 2px 5px #000"></p></div></div>
 <div id="menu" class="scr menu hide"><div class="box" id="mb"></div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
