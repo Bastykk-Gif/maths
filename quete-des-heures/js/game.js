@@ -4,17 +4,17 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import * as W from './world.js?v=4c4645a6';
-import {Atmo} from './atmos.js?v=4c4645a6';
-import {Bricks} from './bricks.js?v=4c4645a6';
-import * as Cl from './cloud.js?v=4c4645a6';
-import {V,clamp,lerp,smooth,prop,glow,label,gy,setBridge,bridgeY,makeClock,brass,gearGeo,uTime,uHero,uCam,uCam2,A} from './world.js?v=4c4645a6';
-import * as X from './actors.js?v=4c4645a6';
-import * as Au from './audio.js?v=4c4645a6';
-import {WORLDS,INTRO,MEET,END} from './data.js?v=4c4645a6';
-import * as M from './maths.js?v=4c4645a6';
-import * as U from './ui.js?v=4c4645a6';
-import {$,save,store,vis,toast,Q,D,cine,card,fade} from './ui.js?v=4c4645a6';
+import * as W from './world.js?v=80427feb';
+import {Atmo} from './atmos.js?v=80427feb';
+import {Bricks} from './bricks.js?v=80427feb';
+import * as Cl from './cloud.js?v=80427feb';
+import {V,clamp,lerp,smooth,prop,glow,label,gy,setBridge,bridgeY,makeClock,brass,gearGeo,uTime,uHero,uCam,uCam2,A} from './world.js?v=80427feb';
+import * as X from './actors.js?v=80427feb';
+import * as Au from './audio.js?v=80427feb';
+import {WORLDS,INTRO,MEET,END} from './data.js?v=80427feb';
+import * as M from './maths.js?v=80427feb';
+import * as U from './ui.js?v=80427feb';
+import {$,save,store,vis,toast,Q,D,cine,card,fade} from './ui.js?v=80427feb';
 
 /* ================= rendu ================= */
 const TCH=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(any-pointer:fine)').matches);

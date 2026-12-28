@@ -1,4 +1,4 @@
-// Les lieux : chaque île raconte quelque chose. Le terrain est aplani avant de bâtir, tout est ancré au sol.
+// Les lieux : chaque île raconte quelque chose. Le terrain est aplani avant de bâtir, tout est ancré au sol. // v7
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t;
