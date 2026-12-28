@@ -4,17 +4,17 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import * as W from './world.js';
-import {Atmo} from './atmos.js';
-import {Bricks} from './bricks.js';
-import * as Cl from './cloud.js';
-import {V,clamp,lerp,smooth,prop,glow,label,gy,setBridge,bridgeY,makeClock,brass,gearGeo,uTime,uHero,uCam,uCam2,A} from './world.js';
-import * as X from './actors.js';
-import * as Au from './audio.js';
-import {WORLDS,INTRO,MEET,END} from './data.js';
-import * as M from './maths.js';
-import * as U from './ui.js';
-import {$,save,store,vis,toast,Q,D,cine,card,fade} from './ui.js';
+import * as W from './world.js?v=ef6352a7';
+import {Atmo} from './atmos.js?v=ef6352a7';
+import {Bricks} from './bricks.js?v=ef6352a7';
+import * as Cl from './cloud.js?v=ef6352a7';
+import {V,clamp,lerp,smooth,prop,glow,label,gy,setBridge,bridgeY,makeClock,brass,gearGeo,uTime,uHero,uCam,uCam2,A} from './world.js?v=ef6352a7';
+import * as X from './actors.js?v=ef6352a7';
+import * as Au from './audio.js?v=ef6352a7';
+import {WORLDS,INTRO,MEET,END} from './data.js?v=ef6352a7';
+import * as M from './maths.js?v=ef6352a7';
+import * as U from './ui.js?v=ef6352a7';
+import {$,save,store,vis,toast,Q,D,cine,card,fade} from './ui.js?v=ef6352a7';
 
 /* ================= rendu ================= */
 const TCH=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(any-pointer:fine)').matches);

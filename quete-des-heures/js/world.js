@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone as skClone} from 'three/addons/utils/SkeletonUtils.js';
-import * as F from './flora.js';
-import * as At from './atmos.js';
-import {loadPeople} from './people.js';
+import * as F from './flora.js?v=ef6352a7';
+import * as At from './atmos.js?v=ef6352a7';
+import {loadPeople} from './people.js?v=ef6352a7';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

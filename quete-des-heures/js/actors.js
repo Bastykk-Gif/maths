@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {A,V,clamp,lerp,smooth,prop,brass,gearGeo,glow,glowTex,makeClock,dialTex,uTime} from './world.js';
+import {A,V,clamp,lerp,smooth,prop,brass,gearGeo,glow,glowTex,makeClock,dialTex,uTime} from './world.js?v=ef6352a7';
 /* ---------- particules ---------- */
 export class FX{
   constructor(S){this.N=900;const n=this.N;this.p=new Float32Array(n*3);this.v=new Float32Array(n*3);this.c=new Float32Array(n*3);this.s=new Float32Array(n);this.l=new Float32Array(n);this.L=new Float32Array(n);this.g=new Float32Array(n);this.i=0;
@@ -16,8 +16,8 @@ export class FX{
     for(const k of['position','col','sz','lf'])this.pts.geometry.attributes[k].needsUpdate=true;
     for(let i=this.rings.length;i--;){const r=this.rings[i];r.k+=d/r.t;if(r.k>=1){this.S.remove(r.m);r.m.geometry.dispose();this.rings.splice(i,1);continue}r.m.scale.setScalar(lerp(.2,r.r,1-Math.pow(1-r.k,2)));r.m.material.opacity=(1-r.k)*.9}}
 }
-export {Rig,attach,scarf,cap,robe,KID,setLook,LOOK,wizardHat,topHat,cape} from './people.js';
-import {Rig,attach,topHat,cape} from './people.js';
+export {Rig,attach,scarf,cap,robe,KID,setLook,LOOK,wizardHat,topHat,cape} from './people.js?v=ef6352a7';
+import {Rig,attach,topHat,cape} from './people.js?v=ef6352a7';
 export function makeSword(){ // une aiguille d'horloge ; la poignée est centrée sur l'origine
   const G=new T.Group,L=[[.17,.066,.024],[.86,.058,.022],[1.0,.15,.03],[1.08,.158,.03],[1.68,.004,.004]],v=[],uv=[];
   const ring=([y,w,t])=>[[w,y,0],[0,y,t],[-w,y,0],[0,y,-t]];for(let i=0;i<L.length-1;i++){const a=ring(L[i]),b=ring(L[i+1]);for(let k=0;k<4;k++){const n=(k+1)%4;for(const q of[a[k],a[n],b[k],b[k],a[n],b[n]]){v.push(...q);uv.push(q[0]*2,q[1])}}}
