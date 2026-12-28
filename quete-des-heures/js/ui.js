@@ -1,4 +1,4 @@
-import * as Au from './audio.js?v=ef6352a7';
+import * as Au from './audio.js?v=da6e39f1';
 export const $=i=>document.getElementById(i);
 const show=(e,k)=>$(e).classList.toggle('hide',!k);
 export const vis=show;
@@ -35,7 +35,7 @@ export function speak(t){try{const S=window.speechSynthesis;if(!S)return;S.cance
 /* question */
 export const Q={cur:null,onNew:null,pay:null,used:false,
   clock(k){const b=$('qc');b.style.display=k===null?'none':'block';if(k!==null){b.firstChild.style.width=k*100+'%';b.firstChild.style.background=k<.2?'#e0304a':k<.5?'#f59a1a':'#2fa35a'}},
-  show(q,done,n,onNew){if(q===this.cur&&!$('q').classList.contains('hide')&&onNew===undefined){this.pips(done,n);show('qh',0);return}this.cur=q;this.onNew=onNew;this.used=!!q.paid;$('q').classList.remove('ok');$('qt').textContent=q.t;this.pips(done,n);show('qh',0);show('qn',!!onNew);show('qa',!!q.hint);secs();if(q.paid)this.indice();const e=$('q');e.classList.remove('hide');e.style.animation='none';e.offsetWidth;e.style.animation=''},
+  show(q,done,n,onNew){if(q===this.cur&&!$('q').classList.contains('hide')&&onNew===undefined){this.pips(done,n);show('qh',0);return}this.onShow&&this.onShow(q,done||0);this.cur=q;this.onNew=onNew;this.used=!!q.paid;$('q').classList.remove('ok');$('qt').textContent=q.t;this.pips(done,n);show('qh',0);show('qn',!!onNew);show('qa',!!q.hint);secs();if(q.paid)this.indice();const e=$('q');e.classList.remove('hide');e.style.animation='none';e.offsetWidth;e.style.animation=''},
   pips(done,n){$('qp').innerHTML=n>1?Array.from({length:n},(_,i)=>`<i class="${i<done?'on':''}"></i>`).join(''):''},
   right(done,n){this.pips(done,n);show('qh',0);$('q').classList.add('ok')},
   indice(){if(!this.cur||!this.cur.hint)return;if(!this.used){if(this.pay&&!this.pay())return;this.used=this.cur.paid=true}$('qh').innerHTML=TIC+'<div><b class="tn">Tic</b> '+this.cur.hint+'</div>';Au.play('talk',{r:1.9,v:.5});show('qh',1)},

@@ -4,17 +4,17 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import * as W from './world.js?v=ef6352a7';
-import {Atmo} from './atmos.js?v=ef6352a7';
-import {Bricks} from './bricks.js?v=ef6352a7';
-import * as Cl from './cloud.js?v=ef6352a7';
-import {V,clamp,lerp,smooth,prop,glow,label,gy,setBridge,bridgeY,makeClock,brass,gearGeo,uTime,uHero,uCam,uCam2,A} from './world.js?v=ef6352a7';
-import * as X from './actors.js?v=ef6352a7';
-import * as Au from './audio.js?v=ef6352a7';
-import {WORLDS,INTRO,MEET,END} from './data.js?v=ef6352a7';
-import * as M from './maths.js?v=ef6352a7';
-import * as U from './ui.js?v=ef6352a7';
-import {$,save,store,vis,toast,Q,D,cine,card,fade} from './ui.js?v=ef6352a7';
+import * as W from './world.js?v=da6e39f1';
+import {Atmo} from './atmos.js?v=da6e39f1';
+import {Bricks} from './bricks.js?v=da6e39f1';
+import * as Cl from './cloud.js?v=da6e39f1';
+import {V,clamp,lerp,smooth,prop,glow,label,gy,setBridge,bridgeY,makeClock,brass,gearGeo,uTime,uHero,uCam,uCam2,A} from './world.js?v=da6e39f1';
+import * as X from './actors.js?v=da6e39f1';
+import * as Au from './audio.js?v=da6e39f1';
+import {WORLDS,INTRO,MEET,END} from './data.js?v=da6e39f1';
+import * as M from './maths.js?v=da6e39f1';
+import * as U from './ui.js?v=da6e39f1';
+import {$,save,store,vis,toast,Q,D,cine,card,fade} from './ui.js?v=da6e39f1';
 
 /* ================= rendu ================= */
 const TCH=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(any-pointer:fine)').matches);
@@ -149,6 +149,8 @@ const solid=(x,z,r)=>{const o={x,z,r};w.obst.push(o);return o};
 /* ================= héros ================= */
 const SDP=[.42,1.03,.0],CAPP=[0,1.2,.058],CAPR=-.17,RUNV=7.2;
 let _ct;const contact=(r)=>{if(!_ct){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(8,10,24,.97)');g.addColorStop(.35,'rgba(8,10,24,.86)');g.addColorStop(.65,'rgba(8,10,24,.4)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64);_ct=new T.CanvasTexture(c)}const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:_ct,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,fog:false}));m.rotation.x=-Math.PI/2;m.scale.setScalar(r);m.renderOrder=1;return m};
+let safeT=0,safeS=0;Q.onShow=(q,done)=>{safeT=time+(done?1:clamp(.9+(q.t||'').length*.018,1.3,2.2))};
+const early=()=>{if(time>=safeT&&!(early.held&&I.hold))return early.held=false;early.held=true;Au.play('tick',{r:.7,v:.7});if(time>safeS){safeS=time+5;toast('Lis d\'abord la question !',1.6)}return true};
 class Hero{
   constructor(){const r=this.rig=new X.Rig('hero');r.in.scale.setScalar(1.66);this.o=r.o;this.pos=V();this.vel=V();this.yaw=Math.PI;this.moveYaw=Math.PI;this.vy=0;this.g=true;this.hp=save.maxhp;this.inv=0;this.atk=0;this.combo=0;this.rollT=0;this.jumps=0;this.chg=0;this.spin=0;this.sp=0;this.lock=0;this.sh=0;this.ko=0;
     this.sw=X.makeSword();this.sw.scale.setScalar(.5);{r.in.updateMatrixWorld(true);const rh=r.bones.RightHand,k=r.in.scale.x;this.sw.position.copy(rh.worldToLocal(new T.Vector3().setFromMatrixPosition(rh.matrixWorld).add(V(-.076*k,-.0215*k,.0*k))))}this.sw.quaternion.fromArray(X.KID.sw.q);r.bones.RightHand.add(this.sw);this.sd=X.makeShield();r.in.updateMatrixWorld(true);X.attach(r,'LeftForeArm',this.sd,SDP,[-Math.PI/2,0,Math.PI],.31);X.attach(r,'Head',X.cap(),CAPP,[CAPR,0,0],1);r.bones.Head.scale.setScalar(1.14);X.setLook(r,save.look);r.play('Idle');this.ct2=[contact(.72),contact(.72),contact(1.7)];this.ct2.forEach(m=>root.add(m));this.lt=new T.PointLight('#bfe0ff',0,9);root.add(this.lt)}
@@ -168,7 +170,7 @@ class Hero{
   legs_(){const run=this.sp>1.3&&this.g;this.rig.legs(run,clamp(this.sp/RUNV,.6,1.3))}
   dmg(){return has(5)?2:1}
   strike(){this.did=true;const list=[];let pz=null,ps=1e9;for(const h of hits){if(h.off)continue;const dx=h.pos.x-this.pos.x,dz=h.pos.z-this.pos.z,d=Math.hypot(dx,dz)-(h.r||0);if(d>2.35||Math.abs((h.pos.y||0)-this.pos.y)>(h.tall||4))continue;let a=Math.atan2(dx,dz)-this.yaw;a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));if(a>1.35&&d>.6)continue;if(h.single){const s=d+a*2;if(s<ps){ps=s;pz=h}}else list.push(h)}
-    if(pz)list.push(pz);const dr=V(Math.sin(this.yaw),0,Math.cos(this.yaw));for(const h of list)h.hit(this.dmg(),dr,this.combo);if(list.length){Au.play('hit',{r:.9+Math.random()*.2});stopT=.055;shake=Math.max(shake,.12);const p=this.pos.clone().addScaledVector(dr,1.9);p.y+=1.2;fx.emit(p,10,'#fff',{cols:has(5)?['#ffb03a','#ff6a1a','#fff']:['#bfe6ff','#fff','#ffe08a'],sp:7,size:.4,life:.35,g:0})}
+    if(pz&&!early())list.push(pz);const dr=V(Math.sin(this.yaw),0,Math.cos(this.yaw));for(const h of list)h.hit(this.dmg(),dr,this.combo);if(list.length){Au.play('hit',{r:.9+Math.random()*.2});stopT=.055;shake=Math.max(shake,.12);const p=this.pos.clone().addScaledVector(dr,1.9);p.y+=1.2;fx.emit(p,10,'#fff',{cols:has(5)?['#ffb03a','#ff6a1a','#fff']:['#bfe6ff','#fff','#ffe08a'],sp:7,size:.4,life:.35,g:0})}
     if(this.combo===2&&has(3)){const m=new T.Mesh(new T.TorusGeometry(1.1,.16,8,24,Math.PI),new T.MeshBasicMaterial({color:has(5)?'#ff9a3a':'#8fe0ff',transparent:true,opacity:.95,blending:T.AdditiveBlending,depthWrite:false}));m.rotation.set(Math.PI/2,0,this.yaw*-1);const g=new T.Group;g.add(m);g.position.copy(this.pos);g.position.y+=1.1;root.add(g);m.rotation.set(-Math.PI/2,0,this.yaw);shots.push({o:g,pos:g.position,v:dr.clone().multiplyScalar(17),l:.8,mine:1,r:1.4,seen:new Set})}}
   whirl(){this.spin=.62;this.did=false;this.rig.play('2H_Melee_Attack_Spinning',{ts:1.6,fade:.06});Au.play('spin');const big=has(1)?3.9:3;fx.ring(this.pos,has(5)?'#ff9a3a':'#8fd8ff',big+.6,.5);for(const h of[...hits])if(!h.off&&!h.single&&dist(h.pos,this.pos)-(h.r||0)<big)h.hit(this.dmg()*2,V(h.pos.x-this.pos.x,0,h.pos.z-this.pos.z).normalize(),2);shake=.2;fx.emit(this.pos.clone().setY(this.pos.y+1),26,'#9fe0ff',{sp:9,g:0,size:.4,life:.4})}
   hurt(n,from){if(this.inv>0||this.rollT>0||mode!=='play'||this.ko||this.spin>0)return false;if(has(4)&&this.sh<=0){this.sh=10;this.inv=.9;Au.play('glass');fx.ring(this.pos,'#9fe0ff',3);fx.emit(this.pos.clone().setY(this.pos.y+1.2),24,'#bfeaff',{sp:7});toast('Le bouclier de glace a tout bloqué !',1.6);return true}
@@ -254,11 +256,11 @@ class Puzzle{
     this['mk_'+i.k]()}
   add(o,x,z,y=0){o.position.set(x,gy(this.i,x,z)+y,z);this.g.add(o);return o}
   hitable(o,r,fn,extra={}){const h={pos:o.position,r,single:1,tall:6,hit:(n,d)=>{if(this.state==='on')fn(d)},off:true,...extra};hits.push(h);this.objs.push(h);return h}
-  open(){this.state='ready';Au.play('glass');Au.play('good',{r:.8});run((function*(s){yield*tween(.8,k=>{s.dome.material.uniforms.k.value=1-k;s.dome.scale.setScalar(1+k*.25)});root.remove(s.dome)})(this));autoCam=1}
+  open(){this.state='ready';this.rt=time+.9;Au.play('glass');Au.play('good',{r:.8});run((function*(s){yield*tween(.8,k=>{s.dome.material.uniforms.k.value=1-k;s.dome.scale.setScalar(1+k*.25)});root.remove(s.dome)})(this));autoCam=1}
   start(){this.state='on';for(const h of this.objs)h.off=h.gone;this.begin&&this.begin()}
   leave(){this.state='ready';for(const h of this.objs)h.off=true;Q.hide()}
   near(){return dist(hero.pos,this.i)<(this.i.k==='light'?this.i.r-1.5:this.i.r-3)}
-  update(d){if(this.state==='ready'&&mode==='play'&&this.near())this.start();else if(this.state==='on'&&mode==='play'&&dist(hero.pos,this.i)>this.i.r+1)this.leave();this.upd&&this.upd(d)}
+  update(d){if(this.state==='ready'&&mode==='play'&&time>(this.rt||0)&&this.near())this.start();else if(this.state==='on'&&mode==='play'&&dist(hero.pos,this.i)>this.i.r+1)this.leave();this.upd&&this.upd(d)}
   win(){this.state='won';for(const h of this.objs)h.off=true;setTimeout(()=>Q.hide(),500);run(solved(this))}
   good(p,n=1){Au.play('good');if(p)fx.emit(p.clone().setY(p.y+1.4),34,'#8dffb0',{cols:['#8dffb0','#ffe27a','#fff'],sp:8,size:.5,life:.9,g:-4});this.done+=n}
   /* cristaux : frappe la bonne réponse */
@@ -331,7 +333,7 @@ function enter(i){
   const L=[];for(const t in i.foes)for(let k=0;k<i.foes[t];k++)L.push(t);const n=L.length;L.forEach((t,k)=>{const a=k/n*6.283+1,r=i.r*.45;new Foe(t,i,[i.x+Math.cos(a)*r,i.z+Math.sin(a)*r])});Au.play('swing3');
   if(!tipFoe){tipFoe=1;toast('Des monstres gardent l\'énigme. À l\'attaque !',3)}
 }
-function flow(){const i=islandOf(hero.pos);if(i&&mode==='play'&&dist(hero.pos,i)<i.r-1.2)enter(i);if(puz&&puz.state==='lock'&&puz.i.seen&&!foes.length){puz.open();toast('La bulle a éclaté ! À toi de jouer.',2.2)}}
+function flow(){const i=islandOf(hero.pos);if(i&&mode==='play'&&dist(hero.pos,i)<i.r-1.2)enter(i);if(puz&&puz.state==='lock'&&puz.i.seen&&foes.length)puz.calm=0;if(puz&&puz.state==='lock'&&puz.i.seen&&!foes.length){if(!puz.calm)puz.calm=time;if(time-puz.calm<1.3)return;puz.open();toast('La bulle a éclaté ! À toi de jouer.',2.2)}}
 /* ================= coffre secret ================= */
 class Chest{
   constructor(i){this.i=i;i.dir=dirOf(i);const o=this.o=prop('chest');o.scale.setScalar(1.35);const b=w.B.find(b=>b.b===i);const f=[b.ux,b.uz];this.f=f;o.position.set(i.x+f[0]*2,gy(i,i.x+f[0]*2,i.z+f[1]*2),i.z+f[1]*2);o.rotation.y=Math.atan2(-f[0],-f[1]);root.add(o);this.gl=glow(root,o.position.clone().setY(o.position.y+1.4),'#ffd84a',5);solid(o.position.x,o.position.z,1.3);this.h={pos:o.position,r:1.3,single:1,tall:4,hit:()=>this.use()};hits.push(this.h);this.lid=null;o.traverse(m=>{if(/lid/i.test(m.name))this.lid=m});if(save.bonus[wi])this.openNow()}
@@ -474,7 +476,7 @@ function step(d){
   for(const f of[...foes])f.update(d);shotUpd(d);coinUpd(d);boss&&boss.update(d);puz&&puz.update(d);for(const i of w.I)if(i.pz&&i.pz!==puz&&i.pz.upd&&dist(i,hero.pos)<50)i.pz.upd(d);
   for(let k=parts.length;k--;)if(parts[k].upd(d))parts.splice(k,1);
   fx.update(d);ambient(d);brk.update(d,()=>{if(time-(brk.t||0)>.05){brk.t=time;Au.play('tick',{r:1.5+Math.random()*.9,v:.35})}});
-  helper(d);
+  helper(d);if(!I.hold)early.held=false;
   // Tic
   const h=hero.pos,tp=V(h.x+Math.cos(C.yaw)*1.2,h.y+2.5+Math.sin(time*2.6)*.18,h.z-Math.sin(C.yaw)*1.2);if(objective&&mode==='play'&&!foes.length&&!(puz&&puz.state==='on')&&!(boss&&boss.live)){const D_=Math.hypot(objective.x-h.x,objective.z-h.z);if(D_>6){let gx=objective.x,gz=objective.z;const b=w.B[save.step];if(b&&b.open){const{s:s0}=onBridge(b,h.x,h.z);if(s0<-1)[gx,gz]=b.p}const l=Math.hypot(gx-h.x,gz-h.z)||1;tp.x=h.x+(gx-h.x)/l*3;tp.z=h.z+(gz-h.z)/l*3}}
   tic.visible=mode!=='panel'&&!lookOn;tic.position.lerp(tp,Math.min(1,d*4));tic.lookAt(cam.position.x,tic.position.y,cam.position.z);tic.gear.rotation.z+=d*2;for(const[m,s]of tic.w)m.rotation.z=s*(.3+Math.sin(time*34)*.6);if(Math.random()<d*16)fx.emit(tic.position,1,'#ffe07a',{sp:.4,up:-.2,g:-.6,size:.2,life:.8});
