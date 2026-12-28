@@ -4,17 +4,17 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import * as W from './world.js?v=da6e39f1';
-import {Atmo} from './atmos.js?v=da6e39f1';
-import {Bricks} from './bricks.js?v=da6e39f1';
-import * as Cl from './cloud.js?v=da6e39f1';
-import {V,clamp,lerp,smooth,prop,glow,label,gy,setBridge,bridgeY,makeClock,brass,gearGeo,uTime,uHero,uCam,uCam2,A} from './world.js?v=da6e39f1';
-import * as X from './actors.js?v=da6e39f1';
-import * as Au from './audio.js?v=da6e39f1';
-import {WORLDS,INTRO,MEET,END} from './data.js?v=da6e39f1';
-import * as M from './maths.js?v=da6e39f1';
-import * as U from './ui.js?v=da6e39f1';
-import {$,save,store,vis,toast,Q,D,cine,card,fade} from './ui.js?v=da6e39f1';
+import * as W from './world.js?v=4c4645a6';
+import {Atmo} from './atmos.js?v=4c4645a6';
+import {Bricks} from './bricks.js?v=4c4645a6';
+import * as Cl from './cloud.js?v=4c4645a6';
+import {V,clamp,lerp,smooth,prop,glow,label,gy,setBridge,bridgeY,makeClock,brass,gearGeo,uTime,uHero,uCam,uCam2,A} from './world.js?v=4c4645a6';
+import * as X from './actors.js?v=4c4645a6';
+import * as Au from './audio.js?v=4c4645a6';
+import {WORLDS,INTRO,MEET,END} from './data.js?v=4c4645a6';
+import * as M from './maths.js?v=4c4645a6';
+import * as U from './ui.js?v=4c4645a6';
+import {$,save,store,vis,toast,Q,D,cine,card,fade} from './ui.js?v=4c4645a6';
 
 /* ================= rendu ================= */
 const TCH=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(any-pointer:fine)').matches);
@@ -470,7 +470,7 @@ function step(d){
   uTime.value=time+=d;
   for(const o of[...co]){if(o.g.next(d).done){const k=co.indexOf(o);if(k>=0)co.splice(k,1)}}
   if(!hero||mode==='load')return;
-  if(mode==='title'){C.yaw+=d*.09;const i=w.I[save.step];const r=17;cam.position.set(i.x+Math.sin(C.yaw)*r,i.y+6.5+Math.sin(time*.3),i.z+Math.cos(C.yaw)*r);cam.lookAt(i.x,i.y+3.2,i.z);if(lookOn)lookCam();hero.rig.mx.update(d);hero.feet(d);hero.rig.face(d,0);hero.sync();npc&&npc.rig.mx.update(d)}
+  if(mode==='title'){const i=w.I[save.step],v=i.ways[save.step?1:0]||i.ways[0],a=Math.atan2(v[0]-i.x,v[1]-i.z),q=a+Math.PI+.42*Math.sin(time*.16),r=6.9;cam.position.set(i.x+Math.sin(q)*r,i.y+3.5+.35*Math.sin(time*.3),i.z+Math.cos(q)*r);cam.lookAt(i.x+Math.sin(a)*7,i.y+3.7,i.z+Math.cos(a)*7);C.yaw=q;if(lookOn)lookCam();hero.rig.mx.update(d);hero.feet(d);hero.rig.face(d,0);hero.sync();npc&&npc.rig.mx.update(d)}
   else{hero.update(d);curPuz();if(mode==='play')flow();if(mode==='play'||mode==='panel')U.tick(d,wi);npc&&npc.upd(d)}
   I.atk=I.jump=I.roll=false;
   for(const f of[...foes])f.update(d);shotUpd(d);coinUpd(d);boss&&boss.update(d);puz&&puz.update(d);for(const i of w.I)if(i.pz&&i.pz!==puz&&i.pz.upd&&dist(i,hero.pos)<50)i.pz.upd(d);
