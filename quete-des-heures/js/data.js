@@ -1,0 +1,97 @@
+// Les six mondes : décor, énigmes, monstres, boss, dialogues.
+export const WORLDS=[
+{id:'w1',name:'Prairie de l\'Aube',sub:'Là où le temps se réveille',icon:'🌼',
+ ground:'grass',cliff:'rock',path:'path',lip:'#7fae4a',blade:['#4d8a2c','#a4d25a'],bush:['bush','bush2'],fall:['#7fc4e8','#ffffff',0],
+ sky:['#1f6fe8','#7cc4ff','#d6f0ff'],fog:'#a9d8ff',fogR:[70,260],sun:'#fff0cf',sunI:3.1,hemi:['#cfe8ff','#7a9a55',1.35],sunDir:[.55,.75,.35],clouds:'#ffffff',sea:'cloud',part:'pollen',
+ trees:['oak','oak2','beech','oak'],rocks:1.2,flowers:['#ffdf5a','#ff8fb0','#ffffff'],
+ props:['building_windmill_blue','building_home_A_blue','building_home_B_red','building_well_blue'],breaks:['crate_A_big','barrel_small'],foe:'#58d68d',hat:'leaf',
+ isl:[{k:'start',r:15},{k:'crystals',sk:['unites'],n:3,foes:{gluon:2},r:14},{k:'bells',len:[3,4],foes:{gluon:3},r:14},{k:'clock',sk:['memeheure'],n:2,foes:{gluon:2,robot:1},r:14},{k:'crystals',sk:['memeheure'],n:3,foes:{gluon:3,robot:1},r:15},{k:'boss',r:20}],
+ bonus:['unites','memeheure'],
+ boss:{type:'jelly',name:'Roi Gélatine',sub:'Il a mangé l\'engrenage. Il a cru que c\'était un biscuit.',n:3,sk:['memeheure','unites'],moves:['jump','minions'],col:'#ff6fa8',win:'Burp ! Pardon. Ton biscuit était un peu dur...'},
+ power:['Attaque tornade','Garde le bouton d\'attaque appuyé, puis lâche !'],
+ intro:'La prairie est coincée à l\'aube. Suis la lumière dorée !'},
+{id:'w2',name:'Forêt des Murmures',sub:'Ici, il est toujours minuit',icon:'🍄',
+ ground:'litter',cliff:'rock_forest',path:'path_forest',lip:'#4a5f6a',blade:['#0f5a66','#4af0d0'],bladeN:.5,glowGrass:'#063a3c',stars:1,moon:1,fall:['#1f8fd8','#a8fff0',1],
+ sky:['#070a2c','#1c2f7a','#4a5fc0'],fog:'#27347a',fogR:[40,190],sun:'#b4c6ff',sunI:2.3,hemi:['#8fa4ff','#3a3a70',1.9],sunDir:[-.5,.7,-.45],clouds:'#5a6ac8',sea:'cloud',part:'firefly',
+ trees:['giant1','giant2','giant3','magic1','giant1','magic2'],tints:{magic1:'#9a5cff',magic2:'#4a7aff'},rocks:1.1,flowers:['#c08bff','#7fe0ff','#ff8ae0'],mush:1,
+ props:['building_home_B_green','shrine_candles','tent','post_lantern'],breaks:['pumpkin_orange','barrel_small'],foe:'#b388ff',hat:'mush',
+ isl:[{k:'start',r:14},{k:'crystals',sk:['heures'],n:3,foes:{gluon:3,toupie:1},r:14},{k:'light',n:3,foes:{gluon:2,robot:1},r:16},{k:'clock',sk:['heures','sansret'],n:3,foes:{toupie:2},r:14},{k:'order',lv:1,foes:{gluon:3,robot:1},r:14},{k:'crystals',sk:['dureemm'],n:3,foes:{toupie:2,robot:1},r:15},{k:'boss',r:20}],
+ bonus:['heures','dureemm'],
+ boss:{type:'shroom',name:'Champi-Chef',sub:'Sa soupe cuit depuis 300 ans. Elle n\'est toujours pas prête.',n:3,sk:['dureemm','sansret','heures'],moves:['balls','jump','rain'],col:'#ff5a4d',win:'Tu veux goûter ma soupe ? Non ? Tant pis pour toi !'},
+ power:['Double saut','Appuie encore sur saut quand tu es en l\'air !'],
+ intro:'Il fait nuit, mais tout brille ici. Suis ma lumière !'},
+{id:'w3',name:'Désert des Sabliers',sub:'Un grain de sable, une seconde',icon:'🏜️',
+ ground:'sand',cliff:'rock_sand',path:'path_sand',lip:'#e8bc78',blade:['#b98a3c','#e9cf7a'],bladeN:.07,fall:['#e0b060','#ffe8b0',0],
+ sky:['#1f78c8','#8fd0f0','#ffe0a0'],fog:'#f6dcae',fogR:[70,250],sun:'#fff0c0',sunI:3.5,hemi:['#d8ecff','#d9a05a',1.35],sunDir:[.3,.9,-.3],clouds:'#fff3d8',sea:'sand',part:'dust',
+ trees:['cactus','cactus','dead'],rocks:2.4,flowers:null,
+ props:['pillar_decorated','tent','building_market_green','rubble_large'],breaks:['barrel_small','crate_A_big'],foe:'#ffb347',hat:'cactus',
+ isl:[{k:'start',r:14},{k:'crystals',sk:['hversmin:0','secondes'],n:3,foes:{gluon:3,toupie:1},r:14},{k:'bells',len:[3,4,5],foes:{robot:2,gluon:2},r:14},{k:'crystals',sk:['hversmin:1'],n:3,foes:{toupie:3},r:14},{k:'order',lv:2,foes:{robot:2,toupie:1},r:15},{k:'crystals',sk:['minversh'],n:3,foes:{gluon:4,robot:1},r:15},{k:'boss',r:20}],
+ bonus:['hversmin','minversh'],
+ boss:{type:'crab',name:'Crabe Sablier',sub:'Il marche de travers. Et il compte de travers aussi.',n:4,sk:['hversmin','minversh'],moves:['charge','balls','jump'],col:'#ff7a3c',win:'Aïe, ma carapace ! Bon, reprends ton truc qui tourne.'},
+ power:['Onde de lumière','Le 3e coup d\'épée lance une vague magique !'],
+ intro:'60 minutes font 1 heure. Retiens ça, et le désert est à toi.'},
+{id:'w4',name:'Pics Gelés',sub:'Même les minutes ont froid aux pieds',icon:'❄️',
+ ground:'snow',cliff:'rock_ice',path:'path_ice',lip:'#f4faff',blade:['#9cc7e8','#ffffff'],bladeN:.04,
+ sky:['#24408f','#7fb4ec','#ffd9ec'],fog:'#c8def8',fogR:[55,220],sun:'#ffe6cc',sunI:2.3,hemi:['#c6dcff','#6f88b4',.95],sunDir:[-.6,.6,-.3],clouds:'#eef6ff',sea:'cloud',part:'snow',
+ trees:['pine','pine2','pine'],rocks:1.4,flowers:null,ice:1,
+ props:['building_home_A_blue','building_tower_B_blue','post_lantern','wheelbarrow'],breaks:['crate_A_big','barrel_small'],foe:'#7fd4ff',hat:'snow',
+ isl:[{k:'start',r:14},{k:'balance',lv:1,n:2,foes:{gluon:3,robot:1},r:14},{k:'crystals',sk:['compl'],n:4,foes:{toupie:2,gluon:2},r:14},{k:'light',n:4,foes:{robot:2},r:17},{k:'balance',lv:2,n:2,foes:{toupie:2,robot:1},r:14},{k:'crystals',sk:['passage'],n:3,foes:{gluon:4,toupie:1},r:15},{k:'boss',r:20}],
+ bonus:['compl','passage'],
+ boss:{type:'yeti',name:'Yéti Pantoufle',sub:'Il cherche sa deuxième pantoufle. Depuis lundi.',n:4,sk:['compl','passage'],moves:['rain','jump','charge'],col:'#7fc4ff',win:'Oh, ma pantoufle ! Elle était sous l\'engrenage. Merci !'},
+ power:['Bouclier de glace','Un bouclier arrête un coup, puis il se recharge.'],
+ intro:'Pour changer d\'heure, il faut atteindre 60 pile.'},
+{id:'w5',name:'Volcan Ronchon',sub:'Il est de mauvaise humeur, mais il a bon fond',icon:'🌋',
+ ground:'ash',cliff:'rock_lava',path:'path_lava',lip:'#8a5a48',blade:['#5a3a38','#d9703a'],bladeN:.12,fall:['#d83a08','#ffd050',0],
+ sky:['#2c1a3e','#8e4650','#ffb878'],fog:'#b0564e',fogR:[50,210],sun:'#ffc890',sunI:2.6,hemi:['#ffd0b8','#8a4040',2.1],sunDir:[.5,.55,-.6],clouds:'#ff9f70',sea:'lava',part:'ember',
+ trees:['dead','dead2','maple','dead'],tints:{maple:'#ff9a5a'},rocks:2.6,flowers:null,
+ props:['building_tower_A_red','pillar_decorated','torch_lit','rubble_large'],breaks:['barrel_small','box_small'],foe:'#ff7043',hat:'flame',
+ isl:[{k:'start',r:14},{k:'clock',sk:['passage'],n:3,foes:{toupie:2,gluon:2},r:14},{k:'crystals',sk:['dureepass'],n:4,foes:{robot:3},r:14},{k:'order',lv:3,foes:{gluon:4,toupie:1},r:14},{k:'balance',lv:3,n:2,foes:{robot:2,toupie:2},r:15},{k:'crystals',sk:['passage2'],n:3,foes:{gluon:3,robot:2},r:15},{k:'boss',r:20}],
+ bonus:['dureepass','passage2'],
+ boss:{type:'dragon',name:'Dragon Enrhumé',sub:'Attention quand il éternue. À vos souhaits !',n:4,sk:['dureepass','passage','passage2'],moves:['balls','rain','jump'],col:'#4fc36a',win:'Atchoum ! Oh, mon nez est débouché. Tu es un vrai docteur !'},
+ power:['Épée de feu','Tes coups font deux fois plus de dégâts !'],
+ intro:'Le volcan éternue. Avance, héros, on y est presque !'},
+{id:'w6',name:'Tour de l\'Horloge',sub:'Le cœur du temps',icon:'🕰️',
+ ground:'tower',cliff:'rock_tower',path:'path_tower',lip:'#9a90d8',fall:['#5a3ad0','#ffd8ff',1],blade:['#6a5fc0','#d8b8ff'],bladeN:0,
+ sky:['#0b0a2a','#3b2a80','#c06ac0'],fog:'#4a3590',fogR:[60,240],sun:'#d8c8ff',sunI:2.5,hemi:['#b8b0ff','#5a3a80',1.5],sunDir:[-.4,.75,.45],clouds:'#a58cff',sea:'cloud',part:'magic',stars:1,
+ trees:['gearpost','gearpost','magic1'],tints:{magic1:'#ff86c8'},rocks:.4,flowers:null,
+ props:['pillar_decorated','banner_patternB_red','torch_lit','candle_triple'],breaks:['barrel_small','box_small'],foe:'#ffd54f',hat:'gear',
+ isl:[{k:'start',r:14},{k:'crystals',sk:['jours'],n:3,foes:{robot:2,toupie:2},r:14},{k:'light',n:5,foes:{gluon:4,robot:1},r:18},{k:'clock',sk:['avant'],n:3,foes:{toupie:3},r:14},{k:'bells',len:[4,5,6],foes:{robot:3},r:14},{k:'crystals',sk:['problemes','passage2','dureepass'],n:4,foes:{gluon:3,robot:2,toupie:2},r:16},{k:'boss',r:23}],
+ bonus:['avant','problemes'],
+ boss:{type:'baron',name:'Baron Détraque',sub:'Le roi du retard',n:6,sk:['problemes','passage','dureepass','minversh','compl','avant'],moves:['balls','jump','rain','minions','charge'],col:'#e0446a'},
+ power:null,
+ intro:'La Grande Horloge ! Le Baron est tout en haut.'}
+];
+export const INTRO=[
+ ['','Au royaume de Tempora, une Grande Horloge faisait tourner le monde.'],
+ ['','Mais une nuit, le Baron Détraque a volé ses six engrenages...'],
+ ['Baron Détraque','Hé hé hé ! Plus d\'horloge, plus de retard !'],
+ ['','CRAC ! Le temps s\'est brisé. Et le royaume s\'est envolé en morceaux.'],
+ ['','Il ne reste qu\'un espoir : {N}. Et {N}... fait la sieste.']];
+export const MEET=[
+ ['Mage Pendule','Debout, {N} ! Le monde est cassé et toi, tu ronfles ?'],
+ ['Mage Pendule','Prends l\'Aiguille, l\'épée du temps. Rapporte les six engrenages.'],
+ ['Tic','Salut {N} ! Moi, c\'est Tic. Je t\'accompagne. Suis ma lumière !']];
+export const END=[
+ ['Baron Détraque','Stop, stop, {N} ! Je me rends...'],
+ ['Baron Détraque','J\'ai arrêté le temps pour que mon anniversaire ne finisse jamais.'],
+ ['Tic','Mais sans le temps, il n\'y a pas de prochain anniversaire !'],
+ ['Baron Détraque','Oh. Je n\'y avais pas pensé... Tu viens au prochain, {N} ? Il y aura du gâteau.']];
+
+/* image : lumière, brume, montagnes, plantes, décor */
+const GFX=[
+{sunDir:[-.72,.62,-.42],gfx:{sun:1,mist:'#dcefff',k:[.95,.5,.55,.2],gr:[1.1,1.12],sh:[.93,.98,1.1],hl:[1.05,1.01,.93],mt:{h:74,f:10,p:1.7,c:['#4f8a3a','#7d8478','#8a8f86'],snow:.60,haze:.30,fog:'#b9dcf6'},cloud:['#ffffff','#9db8dc'],
+ plants:[[0,.7,1.15,.5],[1,1.1,.8,.0],[2,.8,.82,.0],[3,.7,1.0,.3],[5,.6,.8,.5],[4,.35,1.1,.6]],deco:{fence:3,log:1,stump:1,arch:.5,column:.5,vine:12,lamp:2,rouges:4},beams:3,beam:.10,wings:['#ffb02e','#5ab8ff','#ff7fc0','#fff4c0'],birds:1,drift:['feuille',46,['#8fce4a','#d8e86a','#ffffff'],{size:.13,fall:.5,wind:1.3}],dust:['#fff3c4',70]}},
+{sunDir:[-.55,.62,-.6],gfx:{sun:1.1,mist:'#5a6ad8',k:[.8,.7,.6,.12],gr:[1.08,1.12],sh:[.88,.95,1.18],hl:[1.02,1.02,1.03],mt:{h:66,f:16,p:1.4,c:['#16365c','#20284e','#1a2246'],snow:9,haze:.32,fog:'#3b4ca4'},cloud:['#8a9cf0','#2b367c'],
+ plants:[[0,1.2,1.35,.3,'#5fd8d0'],[7,1.5,1.0,.1],[5,.8,.95,.4,'#6fd0e8'],[3,.5,1.0,.3]],deco:{log:1.4,stump:1.4,arch:.5,column:.5,vine:12,lamp:3,rouges:3,fence:2},beams:4,beam:.13,wings:['#7ff0ff','#c79aff','#9affc8'],glow:1.6,drift:['feuille',40,['#6fd8ff','#b08bff','#4fe0c0'],{size:.13,fall:.45,wind:.7}],dust:['#a8fff0',90],light:['#ffd890',26]}},
+{sunDir:[.72,.6,-.45],gfx:{sun:1,mist:'#fbe6bc',k:[.9,.5,.5,.12],gr:[1.1,1.08],sh:[.98,.95,1.04],hl:[1.05,1.0,.92],mt:{t:'mesa',h:46,f:12,c:['#d9954e','#b5622f','#f0c080'],snow:9,haze:.30,fog:'#f4d8a4'},cloud:['#fffaf0','#e0b98a'],
+ plants:[[6,1.0,.95,.3],[4,.5,.9,.4],[2,.18,.6,.3]],deco:{column:2.4,arch:1,log:.3,lamp:1,fence:1},beams:1,beam:.05,birds:1,wings:['#ffd23a'],drift:['grain',120,['#fff0c8','#ffd890'],{size:.09,fall:.12,wind:4.2,add:1,op:.6}],dust:['#fff0c8',40]}},
+{sunDir:[-.62,.42,-.62],gfx:{sun:1,mist:'#e6f0ff',k:[1,.55,.6,.12],gr:[1.12,1.1],sh:[.9,.97,1.12],hl:[1.06,1.0,.95],mt:{h:104,f:9,p:1.5,c:['#7f97bd','#5f7398','#8aa0c4'],snow:.16,haze:.26,fog:'#c4d8f2'},cloud:['#fff4f4','#98add8'],aurora:1,
+ plants:[[6,.8,1.0,.3,'#b8c8e0']],deco:{log:.8,stump:.8,column:.7,arch:.4,lamp:3,fence:3,icicles:16},beams:2,beam:.06,birds:1,drift:['flocon',650,['#ffffff','#e8f2ff'],{size:.085,fall:1.5,wind:1.6,op:.95}],light:['#ffcf80',14]}},
+{sunDir:[.5,.36,-.75],gfx:{sun:1.1,mist:'#ff7a3a',k:[.9,.8,.7,.16],gr:[1.08,.98],sh:[1.0,.95,1.06],hl:[1.05,.99,.93],mt:{t:'volcan',h:80,f:14,c:['#4a2c34','#33202a','#3a2430'],snow:9,haze:.24,lava:.8,fog:'#a8433a'},cloud:['#ffb58a','#5a2a3c'],
+ plants:[[6,1.3,1.1,.2,'#8a6a62'],[4,.5,.9,.4,'#ff9a50']],deco:{column:1.4,arch:.8,log:.8,stump:.7,lamp:2},beams:2,beam:.07,drift:['feuille',34,['#ff9a3a','#e05a20','#ffc85a'],{size:.13,fall:.6,wind:1.4}],dust:['#ff8a3a',150,{fall:-.9,size:.09}],light:['#ff9a4a',22]}},
+{sunDir:[-.62,.6,-.5],gfx:{sun:1.1,mist:'#a884ff',k:[.9,.7,.65,.1],gr:[1.08,1.06],sh:[.93,.93,1.14],hl:[1.04,1.0,1.0],mt:{h:98,f:18,p:1.9,c:['#4a3a90','#3a2c74','#5a48a8'],snow:.72,haze:.30,fog:'#7a56c0'},cloud:['#ffc8f0','#5a3fa8'],gears:1,
+ plants:[[7,.35,.9,.7]],deco:{column:2.6,arch:1,lamp:4},beams:4,beam:.10,wings:['#ffd84a','#ff9ae0'],glow:1.2,drift:['feuille',60,['#ffb0e0','#ff86c8','#ffffff'],{size:.13,fall:.45,wind:1.0}],dust:['#ffe27a',120],light:['#ffd890',20]}}];
+WORLDS.forEach((w,i)=>Object.assign(w,GFX[i]));
+
+/* coffres secrets : un cran au-dessus du monde */
+[['sansret','dureemm','compl'],['compl','hversmin:1','passage'],['minversh:2','passage','dureepass'],['passage2','avant','hversmin:2'],['passage2','avant','problemes'],['problemes','avant','passage2','dureepass']].forEach((d,i)=>WORLDS[i].dur=d);
