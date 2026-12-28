@@ -9,7 +9,7 @@ export async function init(){
   try{ctx=new C()}catch(e){return}
   const comp=ctx.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=5;comp.connect(ctx.destination);
   mus=ctx.createGain();sfx=ctx.createGain();mus.gain.value=vol.m;sfx.gain.value=vol.s;mus.connect(comp);sfx.connect(comp);
-  ctx.resume&&ctx.resume();MP=fetch('a/meta.json').then(r=>r.json()).then(m=>META=m).catch(()=>{});SF.forEach(get);if(want){const n=want;want=null;music(n)}
+  ctx.resume&&ctx.resume();MP=fetch('a/meta.json').then(r=>r.json()).then(m=>META=m).catch(()=>{});if(want){const n=want;want=null;music(n)}SF.forEach(get);
 }
 export function setVol(){if(!ctx)return;mus.gain.setTargetAtTime(vol.m,ctx.currentTime,.1);sfx.gain.setTargetAtTime(vol.s,ctx.currentTime,.05)}
 export function duck(k,t=.3){if(ctx&&cur&&cur.g)cur.g.gain.setTargetAtTime(k,ctx.currentTime,t)}
