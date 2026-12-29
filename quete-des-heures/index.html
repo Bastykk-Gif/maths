@@ -58,11 +58,12 @@ h1,h2,.t{font-family:"Lilita One","Baloo 2",sans-serif;font-weight:400;letter-sp
 .tq{width:44px;height:44px;flex:none}#toast.sui .tq{display:none}#toast.sui{padding-left:15px}
 .tl_{display:none;position:absolute;bottom:-13px;left:50%;width:20px;height:20px;margin-left:-10px;background:#fffaf0;border:solid #f0a818;border-width:0 3px 3px 0;transform:rotate(45deg);border-radius:0 0 5px 0}#toast.sui .tl_{display:block}#toast.bas .tl_{bottom:auto;top:-13px;transform:rotate(225deg)}#toast.pnj .tl_{border-color:#8a7cff}
 #toast.on{opacity:1}.pan #touch{display:none}.pan #toast{bottom:auto;top:132px}
+#gd{display:none;align-items:center;gap:6px;font-size:18px;line-height:1}#gd.on{display:flex}#gd i{width:92px;height:10px;border-radius:6px;border:2px solid #fff;background:linear-gradient(90deg,#5ab4ff var(--g,100%),rgba(10,14,40,.65) 0)}#gd.ko i{background:linear-gradient(90deg,#ff6a4a var(--g,100%),rgba(10,14,40,.65) 0)}.tch #gd{display:none}#cdl{font-size:18px;gap:2px 16px!important;margin-bottom:8px}
 #keys{position:absolute;left:16px;bottom:16px;background:rgba(14,20,56,.8);border-radius:16px;padding:10px 16px;font-size:16px;line-height:1.75}
 kbd{font:inherit;background:#fff;color:#1a2050;border-radius:7px;padding:1px 9px;box-shadow:0 2px 0 #9aa6d8}
 </style>
 <div id="hud" class="off">
- <div id="tl"><div id="hn"></div><div id="hearts"></div><div id="secs"><span id="ring"><i></i></span><span id="sn"></span></div><div id="tm"></div></div>
+ <div id="tl"><div id="hn"></div><div id="hearts"></div><div id="secs"><span id="ring"><i></i></span><span id="sn"></span></div><div id="gd">🛡️<i></i></div><div id="tm"></div></div>
  <div id="tr"><button class="ic" id="fsb" aria-label="Plein écran">⛶</button> <button class="ic" id="pauseb" aria-label="Pause">❚❚</button></div>
  <div id="q" class="hide" aria-live="polite"><div id="qc" style="display:none"><i></i></div><div id="qt"></div><div id="qf"><div id="qp"></div><div id="qb"><button id="qs">🔊<span> Lire</span></button><button id="qa">💡<span> Indice</span> <small>−10 s</small></button><button id="qn">🔄<span> Autre</span> <small>−5 s</small></button></div></div></div>
  <div id="qh" class="hide" aria-live="polite"></div>
@@ -97,10 +98,10 @@ kbd{font:inherit;background:#fff;color:#1a2050;border-radius:7px;padding:1px 9px
 #touch button.dn{transform:scale(.92);filter:brightness(1.5)}html,body{overscroll-behavior:none;-webkit-touch-callout:none}#touch{position:fixed;inset:0;pointer-events:none;z-index:1}
 .cin #touch,.dit #touch{visibility:hidden}#joy{position:absolute;left:20px;bottom:20px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.14);border:3px solid rgba(255,255,255,.35);opacity:.75}#joy i{position:absolute;left:43px;top:43px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.7)}
 #touch button{position:absolute;pointer-events:auto;border-radius:50%;background:rgba(20,30,90,.62);border:3px solid rgba(255,255,255,.5);font-size:29px}
-#bA{right:max(24px,env(safe-area-inset-right));bottom:42px;width:var(--ta);height:var(--ta);background:rgba(224,120,20,.75)!important}#touch{--ta:clamp(92px,15vmin,128px)}#bJ{right:calc(var(--ta) + 40px);bottom:26px;width:calc(var(--ta)*.8);height:calc(var(--ta)*.8)}#bR{right:34px;bottom:calc(var(--ta) + 62px);width:calc(var(--ta)*.74);height:calc(var(--ta)*.74)}@media(pointer:coarse){#panel .r button{min-width:74px;padding:13px 18px;font-size:20px}#pad button{padding:12px 0;min-width:58px}#q.ok{background:#d9f7dd;border-color:#2fa35a}#qc{height:12px;border-radius:8px;background:#e6d6a8;overflow:hidden;margin:0 0 5px}#qc i{display:block;height:100%;width:100%}#qb small{opacity:.75;font-size:.82em}#qb button{padding:8px 16px;font-size:17px}.ic{width:58px;height:58px}}
+#bA{right:max(24px,env(safe-area-inset-right));bottom:42px;width:var(--ta);height:var(--ta);background:rgba(224,120,20,.75)!important}#touch{--ta:clamp(92px,15vmin,128px)}#bJ{right:calc(var(--ta) + 40px);bottom:26px;width:calc(var(--ta)*.8);height:calc(var(--ta)*.8)}#bR{right:34px;bottom:calc(var(--ta) + 62px);width:calc(var(--ta)*.74);height:calc(var(--ta)*.74)}#bS{right:calc(var(--ta) + 38px);bottom:calc(var(--ta)*.8 + 44px);width:calc(var(--ta)*.74);height:calc(var(--ta)*.74)}#touch #bS::before{content:'';position:absolute;inset:-7px;border-radius:50%;padding:5px;background:conic-gradient(#6fc4ff var(--g,100%),rgba(10,14,40,.5) 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}#touch #bS.ko{filter:grayscale(1);opacity:.6}@media(pointer:coarse){#panel .r button{min-width:74px;padding:13px 18px;font-size:20px}#pad button{padding:12px 0;min-width:58px}#q.ok{background:#d9f7dd;border-color:#2fa35a}#qc{height:12px;border-radius:8px;background:#e6d6a8;overflow:hidden;margin:0 0 5px}#qc i{display:block;height:100%;width:100%}#qb small{opacity:.75;font-size:.82em}#qb button{padding:8px 16px;font-size:17px}.ic{width:58px;height:58px}}
 </style>
 <div id="panel" class="hide"></div>
-<div id="touch" class="hide"><div id="joy"><i></i></div><button id="bA" aria-label="Attaquer">⚔️</button><button id="bJ" aria-label="Sauter">⤴</button><button id="bR" aria-label="Rouler">💨</button></div>
+<div id="touch" class="hide"><div id="joy"><i></i></div><button id="bA" aria-label="Attaquer">⚔️</button><button id="bJ" aria-label="Sauter">⤴</button><button id="bR" aria-label="Rouler">💨</button><button id="bS" aria-label="Bouclier">🛡️</button></div>
 <div id="fade"></div>
 
 <style>
@@ -122,12 +123,24 @@ table{width:100%;border-collapse:collapse;font-size:15px;text-align:left}td,th{p
 @media(max-height:480px){#q{padding:5px 12px}#qt{font-size:17px}#q.ok{background:#d9f7dd;border-color:#2fa35a}#qc{height:12px;border-radius:8px;background:#e6d6a8;overflow:hidden;margin:0 0 5px}#qc i{display:block;height:100%;width:100%}#qb small{opacity:.75;font-size:.82em}#qb button{font-size:13px}#hearts svg{width:24px;height:24px}#boss{bottom:6px}#title{padding:3vh 16px}.wm button span{font-size:20px}}
 @media(max-width:820px) and (orientation:portrait){#card{place-content:start center;padding-top:22vh}#hearts{width:auto;max-width:calc(100vw - 150px)}#hearts svg{width:27px;height:27px}#secs{font-size:18px}#ring{width:28px;height:28px}#ring i{width:18px;height:18px}#tl{gap:4px;top:8px}#q{top:112px;width:calc(100vw - 20px)}}
 @media(max-height:480px){#q{width:calc(100vw - 390px)}#qb span{display:none}#toast{bottom:14px;font-size:15px}#qh{width:44vw;bottom:8px;font-size:14px;padding:4px 10px}#qh svg:not(.tq){max-height:66px}#joy{width:120px;height:120px}#joy i{left:33px;top:33px}#panel{bottom:6px;padding:5px 12px}#pad{margin:4px 0;gap:4px}#pad button{padding:1px 0;font-size:18px}#panel .r button{padding:4px 11px;font-size:16px}#panel input{font-size:22px}}
+@media(max-width:820px) and (orientation:portrait){
+#tl{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;gap:3px 14px;left:12px;top:9px}#hearts{grid-column:1/-1;grid-row:2;flex-wrap:nowrap;max-width:none}#hearts svg{flex:none;width:min(28px,calc((100vw - 158px)/var(--n,5) - 3px));height:auto}#tm{grid-column:1/-1;grid-row:3;margin:0;font-size:14px}#tm:empty{display:none}.pan #tm{display:none}#gd{grid-row:3;grid-column:1/-1}
+#tr{top:9px;right:10px}#tr .ic{width:50px;height:50px}
+#q{padding:6px 8px 8px;width:calc(100vw - 16px)}#qt{font-size:clamp(18px,5.1vw,24px)}#qf{gap:6px 8px;margin-top:5px}#qb{flex-wrap:nowrap;gap:6px}#qb button{padding:7px 10px;font-size:15px;white-space:nowrap;min-height:38px}#qs span{display:none}
+.por #qh,.por #toast{bottom:auto}.por #qh{width:calc(100vw - 16px);padding:6px 10px;font-size:16px;left:50%;transform:translateX(-50%)}#qh svg:not(.tq){max-height:84px}#qh .tq{width:36px;height:36px}.por #toast{font-size:16px}.por #toast:not(.sui){padding:5px 12px 6px 8px;max-width:calc(100vw - 16px)}.por #toast:not(.sui) .tq{width:36px;height:36px}.por #boss{bottom:auto;width:62vw}
+#panel{bottom:10px;padding:8px 10px;width:calc(100vw - 16px);max-width:none}#cdl{font-size:16px;margin-bottom:6px}#panel .r button{padding:10px 18px}#pad{gap:5px;margin:6px 0}#pad button{padding:10px 0}
+#menu.mk .box{padding:10px 14px 0;max-height:66vh!important;margin-bottom:8px!important}#menu.mk h2{font-size:25px;margin:0 0 4px}#menu.mk #nin{font-size:23px;padding:3px 10px}#menu.mk p{font-size:12.5px!important;margin:3px 0 0!important}.lk{gap:6px 12px;margin:8px 0;font-size:17px}.lk button{height:36px}#menu.mk .row{margin:6px 0}#menu.mk .b{font-size:18px;padding:7px 18px}#menu.mk .row:last-child{position:sticky;bottom:0;margin:0 -14px;padding:7px 0 12px;background:#1a2258}
+}
+@media(max-width:400px) and (orientation:portrait){#touch{--ta:84px}#joy{left:12px;width:126px;height:126px}#joy i{left:36px;top:36px}#bA{right:14px}#bR{right:22px}#bJ{right:112px}#bS{right:110px}}
+@media(max-width:820px) and (orientation:portrait){#dlg{width:calc(100vw - 20px);padding:12px 16px 14px;font-size:19px}#card .t{font-size:clamp(38px,11.5vw,72px)}
+}
+@media(max-height:520px) and (orientation:landscape){.bq #boss{display:none}#toast:not(.sui){max-width:48vw}.pan #qh{width:calc(50vw - 215px);top:var(--tl,120px);bottom:auto;font-size:14px;display:block}.pan #qh.hide{display:none}.pan #qh .tq{display:none}.pan #toast{left:auto;right:10px;bottom:auto;top:84px;transform:none;max-width:calc(50vw - 215px);font-size:14px}.pan #toast .tq{display:none}.pan #toast:not(.sui){padding:5px 12px}#panel:has(#cdl){display:flex;align-items:center;gap:8px 18px}#cdl{margin:0;font-size:15px;flex-direction:column;gap:0!important}#panel .r{flex-wrap:nowrap}}
 @media(prefers-reduced-motion:reduce){#dlg::after{animation:none}}
 </style>
 <div id="title" class="scr"><h1><small>La Quête des</small>HEURES</h1><div><div id="load" class="hide"><i></i></div><div id="splash" class="hide">Appuie pour commencer</div><div id="tb" class="row hide"><button class="b" id="play">Jouer</button><button class="b s hide" id="newg">Nouvelle partie</button></div><p id="lerr" style="margin:8px 0 0;text-shadow:0 2px 5px #000"></p></div></div>
 <div id="menu" class="scr menu hide"><div class="box" id="mb"></div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="js/game.js?v=80427feb"></script>
+<script type="module" src="js/game.js?v=18095677"></script>
 </body>
 </html>

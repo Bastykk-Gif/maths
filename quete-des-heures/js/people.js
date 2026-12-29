@@ -1,7 +1,7 @@
 // Personnages réalistes : matières et animations.
 import * as T from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
-import {A,tex,V,uTime} from './world.js?v=80427feb';
+import {A,tex,V,uTime} from './world.js?v=18095677';
 export const P={};let M=null;
 const TL=new T.TextureLoader(),cache={};
 const ct=(f,lin)=>cache[f]||(cache[f]=new Promise((ok,ko)=>TL.load('c/'+f,t=>{t.colorSpace=lin?T.NoColorSpace:T.SRGBColorSpace;t.flipY=false;t.anisotropy=4;t.wrapS=t.wrapT=T.RepeatWrapping;ok(t)},undefined,()=>ko(new Error('texture '+f)))));

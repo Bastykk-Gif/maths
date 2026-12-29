@@ -1,4 +1,4 @@
-import * as Au from './audio.js?v=80427feb';
+import * as Au from './audio.js?v=18095677';
 export const $=i=>document.getElementById(i);
 const show=(e,k)=>$(e).classList.toggle('hide',!k);
 export const vis=show;
@@ -23,7 +23,7 @@ export function resetSave(keep={}){Object.assign(save,fresh(),keep);save.s0=tot(
 export function stat(sk,ok){const s=save.stats[sk]||(save.stats[sk]=[0,0]);s[1]++;if(ok)s[0]++;store()}
 /* cœurs */
 let lastH='';
-export function hearts(hp,max){const k=hp+'/'+max;if(k===lastH)return;lastH=k;let h='';for(let i=0;i<max;i++){const f=hp-i;h+=`<svg viewBox="0 0 24 24"><defs><clipPath id="hc${i}"><rect x="0" y="0" width="${f>=1?24:f>0?12:0}" height="24"/></clipPath></defs><path d="M12 21C5 15.5 2 12 2 8a5.2 5.2 0 0 1 10-2 5.2 5.2 0 0 1 10 2c0 4-3 7.500-10 13Z" fill="#2a1a38" stroke="#fff" stroke-width="1.6"/><path clip-path="url(#hc${i})" d="M12 20C5.500 15 3 11.500 3 8a4.300 4.300 0 0 1 9-1.500A4.300 4.300 0 0 1 21 8c0 3.500-2.500 7-9 12Z" fill="#ff3d5e"/></svg>`}$('hearts').innerHTML=h}
+export function hearts(hp,max){const k=hp+'/'+max;if(k===lastH)return;lastH=k;let h='';for(let i=0;i<max;i++){const f=hp-i;h+=`<svg viewBox="0 0 24 24"><defs><clipPath id="hc${i}"><rect x="0" y="0" width="${f>=1?24:f>0?12:0}" height="24"/></clipPath></defs><path d="M12 21C5 15.5 2 12 2 8a5.2 5.2 0 0 1 10-2 5.2 5.2 0 0 1 10 2c0 4-3 7.500-10 13Z" fill="#2a1a38" stroke="#fff" stroke-width="1.6"/><path clip-path="url(#hc${i})" d="M12 20C5.500 15 3 11.500 3 8a4.300 4.300 0 0 1 9-1.500A4.300 4.300 0 0 1 21 8c0 3.500-2.500 7-9 12Z" fill="#ff3d5e"/></svg>`}$('hearts').innerHTML=h;$('hearts').style.setProperty('--n',max)}
 export const tot_=()=>save.secs+save.mins*60;
 export function secs(){const t=tot_();$('qa').disabled=t<=10&&!(Q.cur&&Q.cur.paid);$('qn').disabled=t<=5;$('sn').parentNode.classList.toggle('low',t<=5);$('sn').textContent=save.secs+' / 60 s'+(save.mins?'  ·  '+save.mins+' min':'');$('ring').style.setProperty('--k',save.secs/60*100+'%')}
 /* Tic, la petite horloge ailée, dit toutes les aides dans une bulle */
@@ -38,7 +38,7 @@ export const Q={cur:null,onNew:null,pay:null,used:false,
   show(q,done,n,onNew){if(q===this.cur&&!$('q').classList.contains('hide')&&onNew===undefined){this.pips(done,n);show('qh',0);return}this.onShow&&this.onShow(q,done||0);this.cur=q;this.onNew=onNew;this.used=!!q.paid;$('q').classList.remove('ok');$('qt').textContent=q.t;this.pips(done,n);show('qh',0);show('qn',!!onNew);show('qa',!!q.hint);secs();if(q.paid)this.indice();const e=$('q');e.classList.remove('hide');e.style.animation='none';e.offsetWidth;e.style.animation=''},
   pips(done,n){$('qp').innerHTML=n>1?Array.from({length:n},(_,i)=>`<i class="${i<done?'on':''}"></i>`).join(''):''},
   right(done,n){this.pips(done,n);show('qh',0);$('q').classList.add('ok')},
-  indice(){if(!this.cur||!this.cur.hint)return;if(!this.used){if(this.pay&&!this.pay())return;this.used=this.cur.paid=true}$('qh').innerHTML=TIC+'<div><b class="tn">Tic</b> '+this.cur.hint+'</div>';Au.play('talk',{r:1.9,v:.5});show('qh',1)},
+  indice(){if(!this.cur||!this.cur.hint)return;if(!this.used){if(this.pay&&!this.pay())return;this.used=this.cur.paid=true}if(B_.on&&!B_.who){clearTimeout(tt);$('toast').classList.remove('on');B_.on=false}$('qh').innerHTML=TIC+'<div><b class="tn">Tic</b> '+this.cur.hint+'</div>';Au.play('talk',{r:1.9,v:.5});show('qh',1)},
   corr(pre=''){if(!this.cur)return;$('qh').innerHTML=(pre?'<b>'+pre+'</b> ':'')+(this.cur.a?'Réponse : <b>'+this.cur.a+'</b><br>':'')+(this.cur.a?this.cur.tip.replace('>?<','>'+this.cur.a+'<').replace('Blanc : ?','Blanc : '+this.cur.a):this.cur.tip);show('qh',1)},
   hide(){this.cur=null;show('q',0);show('qh',0)}};
 const blur=e=>{e.currentTarget.blur();$('c').focus({preventScroll:true})};
@@ -55,7 +55,7 @@ export const D={on:false,full:'',n:0,t:0,go:false,
   end(){this.on=false;(document.body.classList.remove('dit'),show('dlg',0))}};
 $('dlg').onclick=()=>D.next();
 /* cadran à régler */
-export function clockPanel({add,ok,quit}){const p=$('panel');p.innerHTML='<div class="r" style="font-size:18px;gap:4px 16px"><span>Attrape une aiguille et fais-la tourner !</span><span><b style="color:#d9480f">■</b> heures &nbsp; <b style="color:#1f5fc4">■</b> minutes</span></div><div class="r" style="margin-top:8px"><button class="no">Quitter</button><button class="ok">Valider ✔</button></div>';show('panel',1);document.body.classList.add('pan');p.querySelector('.ok').onclick=ok;p.querySelector('.no').onclick=quit;
+export function clockPanel({add,ok,quit}){const p=$('panel');p.innerHTML='<div class="r" id="cdl"><span>Fais tourner les aiguilles</span><span><b style="color:#d9480f">■</b> heures &nbsp;<b style="color:#1f5fc4">■</b> minutes</span></div><div class="r"><button class="no">Quitter</button><button class="ok">Valider ✔</button></div>';show('panel',1);document.body.classList.add('pan');p.querySelector('.ok').onclick=ok;p.querySelector('.no').onclick=quit;
   return{key(e){const d={ArrowRight:5,ArrowLeft:-5,ArrowUp:60,ArrowDown:-60,KeyD:5,KeyA:-5,KeyW:60,KeyS:-60}[e.code];if(d)return add(d);if(e.code==='Enter'||e.code==='Space')ok();if(e.code==='Escape')quit()},f(){}}}
 /* cadenas à chiffres */
 export function lockPanel({fields,ok,quit}){const p=$('panel');p.innerHTML='<div class="r">'+fields.map(u=>`<input inputmode="none" readonly aria-label="${u}"><span style="font-size:22px">${u}</span>`).join('')+'</div><div id="pad">'+['1','2','3','4','5','⌫','6','7','8','9','0','➡'].map(k=>`<button>${k}</button>`).join('')+'</div><div class="r"><button class="no">Quitter</button><button class="ok">Valider ✔</button></div>';show('panel',1);document.body.classList.add('pan');const I=[...p.querySelectorAll('input')];let s=0;const mx=fields.length>1?2:4;const sel=i=>{s=i;I.forEach((e,k)=>e.classList.toggle('sel',k===i))};sel(0);I.forEach((e,i)=>e.onpointerdown=()=>sel(i));
@@ -64,7 +64,7 @@ export function lockPanel({fields,ok,quit}){const p=$('panel');p.innerHTML='<div
 export const closePanel=()=>{show('panel',0);document.body.classList.remove('pan')};
 
 /* écran de chargement */
-const TIPS=['1 heure = 60 minutes. 1 minute = 60 secondes.','Une demi-heure, c\'est 30 minutes. Un quart d\'heure, c\'est 15.','Les coffres secrets donnent un cœur de plus.','La grande aiguille montre les minutes.','Roule pour passer à travers les attaques.','Bloqué ? Un indice coûte 10 secondes.','Pour dépasser l\'heure, va d\'abord jusqu\'à 60.','Chaque monde bat son propre record.','De 100 à 60, il y a 40 : 100 min, c\'est 1 h 40.'];
+const TIPS=['1 heure = 60 minutes. 1 minute = 60 secondes.','Une demi-heure, c\'est 30 minutes. Un quart d\'heure, c\'est 15.','Les coffres secrets donnent un cœur de plus.','La grande aiguille montre les minutes.','Roule pour passer à travers les attaques.','Lève ton bouclier : il renvoie les boules des monstres.','Bouclier levé pile au bon moment : le monstre est sonné !','Bloqué ? Un indice coûte 10 secondes.','Pour dépasser l\'heure, va d\'abord jusqu\'à 60.','Chaque monde bat son propre record.','De 100 à 60, il y a 40 : 100 min, c\'est 1 h 40.'];
 let lk=0,lt_=Math.floor(Math.random()*TIPS.length);
 export const LD={
   on(t,i,p=0){lk=p;$('ldt').textContent=t;$('ldi').textContent=i;$('ldp').textContent=TIPS[lt_=(lt_+1)%TIPS.length];const b=$('ldb');b.style.transition='none';b.style.width=p*100+'%';b.offsetWidth;b.style.transition='';this.set(p);$('ld').classList.add('on')},

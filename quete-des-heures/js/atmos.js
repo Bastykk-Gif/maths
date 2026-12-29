@@ -10,10 +10,10 @@ const LZ='uniform sampler2D D;uniform vec2 nf;float lz(float d){return nf.x*nf.y
 export class Atmo extends Pass{
   constructor(cam,noise,time,hi){super();this.cam=cam;this.needsSwap=true;this.hi=hi;
     this.rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,depthBuffer:false});this.rt.texture.minFilter=this.rt.texture.magFilter=T.LinearFilter;
-    const base=()=>({D:{value:null},nf:{value:new T.Vector2(cam.near,cam.far)},tf:{value:new T.Vector2(1,1)},px:{value:new T.Vector2(1,1)},t:time});
-    this.a=new T.ShaderMaterial({depthTest:false,depthWrite:false,defines:{NS:hi?10:6,NR:hi?18:10},uniforms:{...base(),su:{value:V()},rad:{value:.85}},vertexShader:VS,fragmentShader:`varying vec2 u;${LZ}uniform vec2 tf,px;uniform vec3 su;uniform float rad;
+    const base=()=>({D:{value:null},nf:{value:new T.Vector2(cam.near,cam.far)},tf:{value:new T.Vector2(1,1)},of:{value:new T.Vector2},px:{value:new T.Vector2(1,1)},t:time});
+    this.a=new T.ShaderMaterial({depthTest:false,depthWrite:false,defines:{NS:hi?10:6,NR:hi?18:10},uniforms:{...base(),su:{value:V()},rad:{value:.85}},vertexShader:VS,fragmentShader:`varying vec2 u;${LZ}uniform vec2 tf,px,of;uniform vec3 su;uniform float rad;
       float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
-      vec3 P(vec2 q){float z=lz(texture2D(D,q).r);return vec3((q*2.-1.)*tf*z,-z);}
+      vec3 P(vec2 q){float z=lz(texture2D(D,q).r);return vec3((q*2.-1.+of)*tf*z,-z);}
       void main(){float d0=texture2D(D,u).r;vec3 p=P(u);float z=-p.z,ao=1.,j=ign(gl_FragCoord.xy);
         if(d0<1.&&z<90.){vec3 r=P(u+vec2(px.x,0.)),l=P(u-vec2(px.x,0.)),t=P(u+vec2(0.,px.y)),b=P(u-vec2(0.,px.y));
           vec3 dx=abs(r.z-p.z)<abs(l.z-p.z)?r-p:p-l,dy=abs(t.z-p.z)<abs(b.z-p.z)?t-p:p-b;vec3 n=normalize(cross(dx,dy));
@@ -22,12 +22,12 @@ export class Atmo extends Pass{
           ao=clamp(1.-s*1.15*rad/float(NS)*1.6,0.,1.);ao=mix(ao,1.,smoothstep(45.,90.,z));}
         float g=0.;if(su.z>0.){vec2 e=su.xy-u;float w=0.;for(int i=0;i<NR;i++){float k=(float(i)+j)/float(NR);vec2 q=clamp(u+e*k*.92,.002,.998);float f=1.-k*.75;g+=step(.99999,texture2D(D,q).r)*f;w+=f;}g=g/w*su.z;}
         gl_FragColor=vec4(ao,g,min(z,900.),1.);}`});
-    this.b=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{...base(),C:{value:null},A:{value:this.rt.texture},n:{value:noise},iv:{value:new T.Matrix4},cp:{value:V()},sd:{value:V(0,1,0)},sc:{value:new T.Color},mc:{value:new T.Color},hx:{value:new T.Vector2(1,1)},k:{value:new T.Vector4(1,.5,.25,.5)},y0:{value:0},gr:{value:new T.Vector4(1.06,1.06,0,0)},sh:{value:new T.Color('#fff')},hl:{value:new T.Color('#fff')}},vertexShader:VS,fragmentShader:`varying vec2 u;${LZ}uniform sampler2D C,A,n;uniform vec2 tf,px,hx;uniform mat4 iv;uniform vec3 cp,sd,sc,mc,sh,hl;uniform vec4 k,gr;uniform float t,y0;
+    this.b=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{...base(),C:{value:null},A:{value:this.rt.texture},n:{value:noise},iv:{value:new T.Matrix4},cp:{value:V()},sd:{value:V(0,1,0)},sc:{value:new T.Color},mc:{value:new T.Color},hx:{value:new T.Vector2(1,1)},k:{value:new T.Vector4(1,.5,.25,.5)},y0:{value:0},gr:{value:new T.Vector4(1.06,1.06,0,0)},sh:{value:new T.Color('#fff')},hl:{value:new T.Color('#fff')}},vertexShader:VS,fragmentShader:`varying vec2 u;${LZ}uniform sampler2D C,A,n;uniform vec2 tf,px,hx,of;uniform mat4 iv;uniform vec3 cp,sd,sc,mc,sh,hl;uniform vec4 k,gr;uniform float t,y0;
       vec3 ok(vec3 c){return(c.r<1e4&&c.g<1e4&&c.b<1e4&&c.r>-1.&&c.g>-1.&&c.b>-1.)?clamp(c,0.,40.):vec3(0.);}
       void main(){float d=texture2D(D,u).r;float z=lz(d);vec3 c=ok(texture2D(C,u).rgb);
         ${hi?`vec3 b=ok(texture2D(C,u+vec2(px.x,0.)).rgb)+ok(texture2D(C,u-vec2(px.x,0.)).rgb)+ok(texture2D(C,u+vec2(0.,px.y)).rgb)+ok(texture2D(C,u-vec2(0.,px.y)).rgb);vec3 e=min(c,vec3(2.))-min(b*.25,vec3(2.));c=max(c*.4,c+e*.2);`:''}
         float ao=0.,g=0.,w=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec4 a=texture2D(A,u+vec2(float(i),float(j))*hx);float q=1./(.03+abs(a.b-z)/(.4+z*.02));ao+=a.r*q;w+=q;g+=a.g;}ao/=w;g/=9.;
-        vec3 ray=normalize(mat3(iv)*vec3((u*2.-1.)*tf,-1.));float len=z/max(.2,dot(ray,normalize(mat3(iv)*vec3(0.,0.,-1.))));vec3 wp=cp+ray*len;
+        vec3 ray=normalize(mat3(iv)*vec3((u*2.-1.+of)*tf,-1.));float len=z/max(.2,dot(ray,normalize(mat3(iv)*vec3(0.,0.,-1.))));vec3 wp=cp+ray*len;
         float near=d<1.?1.-smoothstep(170.,215.,z):0.;
         float L=dot(c,vec3(.25,.6,.15));
         c*=mix(vec3(1.),mix(vec3(.24,.26,.36),vec3(1.),ao),k.x*near*(1.-smoothstep(1.2,3.,L)));
@@ -41,8 +41,8 @@ export class Atmo extends Pass{
     this.fa=new FullScreenQuad(this.a);this.fb=new FullScreenQuad(this.b);this.v=V();this.sun=V(0,1,0)}
   setSize(w,h){const s=this.hi?.5:.4;this.rt.setSize(Math.max(2,Math.round(w*s)),Math.max(2,Math.round(h*s)));this.a.uniforms.px.value.set(1/this.rt.width,1/this.rt.height);this.b.uniforms.px.value.set(1/w,1/h);this.b.uniforms.hx.value.copy(this.a.uniforms.px.value)}
   world(w,y){const g=w.gfx,b=this.b.uniforms;this.sun.set(...w.sunDir).normalize();b.sd.value.copy(this.sun);b.sc.value.set(w.sun).multiplyScalar(g.sun||1);b.mc.value.set(g.mist||w.fog);b.k.value.set(...g.k);b.gr.value.set(...g.gr,0,0);b.sh.value.setRGB(...g.sh);b.hl.value.setRGB(...g.hl);b.y0.value=y}
-  render(r,out,inp){const c=this.cam,h=Math.tan(c.fov*Math.PI/360),a=this.a.uniforms,b=this.b.uniforms;for(const u of[a,b]){u.D.value=inp.depthTexture;u.tf.value.set(h*c.aspect,h);u.nf.value.set(c.near,c.far)}
-    this.v.copy(this.sun).transformDirection(c.matrixWorldInverse);const z=-this.v.z,x=this.v.x/Math.max(.12,z)/(h*c.aspect)*.5+.5,y=this.v.y/Math.max(.12,z)/h*.5+.5;a.su.value.set(cl(x,-1.2,2.2),cl(y,-1,1.9),cl(z*3-.1,0,1));
+  render(r,out,inp){const c=this.cam,h=Math.tan(c.fov*Math.PI/360),a=this.a.uniforms,b=this.b.uniforms;for(const u of[a,b]){u.D.value=inp.depthTexture;u.tf.value.set(h*c.aspect,h);const vw=c.view;if(vw&&vw.enabled)u.of.value.set(2*vw.offsetX/vw.fullWidth,-2*vw.offsetY/vw.fullHeight);else u.of.value.set(0,0);u.nf.value.set(c.near,c.far)}
+    this.v.copy(this.sun).transformDirection(c.matrixWorldInverse);const z=-this.v.z,x=this.v.x/Math.max(.12,z)/(h*c.aspect)*.5+.5-a.of.value.x*.5,y=this.v.y/Math.max(.12,z)/h*.5+.5-a.of.value.y*.5;a.su.value.set(cl(x,-1.2,2.2),cl(y,-1,1.9),cl(z*3-.1,0,1));
     b.iv.value.copy(c.matrixWorld);b.cp.value.setFromMatrixPosition(c.matrixWorld);b.C.value=inp.texture;
     r.setRenderTarget(this.rt);this.fa.render(r);r.setRenderTarget(this.renderToScreen?null:out);this.fb.render(r)}
   dispose(){this.rt.dispose();this.a.dispose();this.b.dispose();this.fa.dispose();this.fb.dispose()}

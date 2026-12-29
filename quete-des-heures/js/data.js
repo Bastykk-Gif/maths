@@ -38,7 +38,7 @@ export const WORLDS=[
  isl:[{k:'start',r:14},{k:'balance',lv:1,n:2,foes:{gluon:3,robot:1},r:14},{k:'crystals',sk:['compl'],n:4,foes:{toupie:2,gluon:2},r:14},{k:'light',n:4,foes:{robot:2},r:17},{k:'balance',lv:2,n:2,foes:{toupie:2,robot:1},r:14},{k:'crystals',sk:['passage'],n:3,foes:{gluon:4,toupie:1},r:15},{k:'boss',r:20}],
  bonus:['compl','passage'],
  boss:{type:'yeti',name:'Yéti Pantoufle',sub:'Il cherche sa deuxième pantoufle. Depuis lundi.',n:4,sk:['compl','passage'],moves:['rain','jump','charge'],col:'#7fc4ff',win:'Oh, ma pantoufle ! Elle était sous l\'engrenage. Merci !'},
- power:['Bouclier de glace','Un bouclier arrête un coup, puis il se recharge.'],
+ power:['Bouclier de glace','Il arrête un coup tout seul, et il gèle les monstres qu\'il bloque !'],
  intro:'Pour changer d\'heure, il faut atteindre 60 pile.'},
 {id:'w5',name:'Volcan Ronchon',sub:'Il est de mauvaise humeur, mais il a bon fond',icon:'🌋',
  ground:'ash',cliff:'rock_lava',path:'path_lava',lip:'#8a5a48',blade:['#5a3a38','#d9703a'],bladeN:.12,fall:['#d83a08','#ffd050',0],

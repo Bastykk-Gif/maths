@@ -1,10 +1,10 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone as skClone} from 'three/addons/utils/SkeletonUtils.js';
-import * as F from './flora.js?v=80427feb';
-import * as At from './atmos.js?v=80427feb';
-import {PIECES,MATS,plan,batir} from './lieux.js?v=80427feb';
-import {loadPeople} from './people.js?v=80427feb';
+import * as F from './flora.js?v=18095677';
+import * as At from './atmos.js?v=18095677';
+import {PIECES,MATS,plan,batir} from './lieux.js?v=18095677';
+import {loadPeople} from './people.js?v=18095677';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -333,7 +333,8 @@ export const glowTex=gt;
 export function glow(S,p,c,s){const o=new T.Sprite(new T.SpriteMaterial({map:gt(),color:c,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.75}));o.position.copy(p);o.scale.setScalar(s);S.add(o);return o}
 /* étiquette lisible en 3D */
 export function label(txt,{col='#2a2116',bg='#fff8e4',bd='#e0a030',s=1}={}){
-  const c=document.createElement('canvas'),g=c.getContext('2d');const f='800 92px "Baloo 2",system-ui,sans-serif';g.font=f;const lines=txt.length>13&&txt.includes(' ')?(()=>{const w=txt.split(' ');let a='',b=[...w];while(a.length<txt.length/2-1)a+=(a?' ':'')+b.shift();return[a,b.join(' ')]})():[txt];
+  const c=document.createElement('canvas'),g=c.getContext('2d');const f='800 92px "Baloo 2",system-ui,sans-serif';g.font=f;const lines=txt.length>13&&txt.includes(' ')?(()=>{const w=txt.split(' ');let B=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),m=Math.max(a.length,b.length);if(!B||m<B[2])B=[a,b,m]}return B.slice(0,2)})():[txt];
   const W=Math.max(...lines.map(l=>g.measureText(l).width))+86,Hh=lines.length*96+44;c.width=W;c.height=Hh;g.font=f;g.beginPath();g.roundRect(8,8,W-16,Hh-16,44);g.fillStyle=bg;g.fill();g.lineWidth=12;g.strokeStyle=bd;g.stroke();g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';lines.forEach((l,i)=>g.fillText(l,W/2,Hh/2+(i-(lines.length-1)/2)*92+6));
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const o=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:true,transparent:true,fog:false,toneMapped:false}));o.scale.set(W/Hh*.0092*Hh*s,.0092*Hh*s,1);o.renderOrder=5;return o;
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const o=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:true,transparent:true,fog:false,toneMapped:false}));o.scale.set(W/Hh*.0092*Hh*s,.0092*Hh*s,1);o.renderOrder=30;o.material.depthTest=false;o.layers.set(1);o.s0=o.scale.clone();LBS.push(o);return o;
 }
+export const LBS=[];
