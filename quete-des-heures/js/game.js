@@ -4,17 +4,17 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import * as W from './world.js?v=18095677';
-import {Atmo} from './atmos.js?v=18095677';
-import {Bricks} from './bricks.js?v=18095677';
-import * as Cl from './cloud.js?v=18095677';
-import {V,clamp,lerp,smooth,prop,glow,label,gy,setBridge,bridgeY,makeClock,brass,gearGeo,uTime,uHero,uCam,uCam2,A,LBS} from './world.js?v=18095677';
-import * as X from './actors.js?v=18095677';
-import * as Au from './audio.js?v=18095677';
-import {WORLDS,INTRO,MEET,END} from './data.js?v=18095677';
-import * as M from './maths.js?v=18095677';
-import * as U from './ui.js?v=18095677';
-import {$,save,store,vis,toast,Q,D,cine,card,fade} from './ui.js?v=18095677';
+import * as W from './world.js?v=48dce47e';
+import {Atmo} from './atmos.js?v=48dce47e';
+import {Bricks} from './bricks.js?v=48dce47e';
+import * as Cl from './cloud.js?v=48dce47e';
+import {V,clamp,lerp,smooth,prop,glow,label,gy,setBridge,bridgeY,makeClock,brass,gearGeo,uTime,uHero,uCam,uCam2,A,LBS} from './world.js?v=48dce47e';
+import * as X from './actors.js?v=48dce47e';
+import * as Au from './audio.js?v=48dce47e';
+import {WORLDS,INTRO,MEET,END} from './data.js?v=48dce47e';
+import * as M from './maths.js?v=48dce47e';
+import * as U from './ui.js?v=48dce47e';
+import {$,save,store,vis,toast,Q,D,cine,card,fade} from './ui.js?v=48dce47e';
 
 /* ================= rendu ================= */
 const TCH=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(any-pointer:fine)').matches);
@@ -404,8 +404,8 @@ function*bossEnd(b){
   const wd=U.worldDone(wi);if(save.tw0>20&&!save.cheat)Cl.push('m'+wi,{n:save.name||'Tim',t:save.tw0});if(b.d.type==='baron'){yield*ending(b);return}
   hero.place(b.i.x-f[0]*1,b.i.z-f[1]*1,Math.atan2(f[0],f[1]));yield*say(b.d.name,b.d.win);
   yield*tween(.5,k=>{b.o.rotation.z=Math.sin(k*40)*.05*k});b.o.rotation.z=0;X.flash(b.o,0);b.o.bubble.visible=false;if(b.stars)b.stars.visible=false;b.o.body.scale.setScalar(1);brk.spawn(b.o,{cell:.42,pow:1.7,hold:.35,cap:TCH?220:400,life:2.8});root.remove(b.o);Au.play('break',{r:.7});Au.play('shock',{r:1.2,v:.7});shake=.4;fx.emit(b.pos.clone().setY(b.pos.y+2),30,'#fff',{sp:9,size:.45});yield*wait(1.1);
-  const g=new T.Mesh(gearGeo(1.4,14,.36),brass());g.castShadow=true;const p=V(b.pos.x,b.pos.y+2.4,b.pos.z);g.position.copy(p);const gl=glow(root,p,'#ffd84a',9);root.add(g);let sp=true;run((function*(){while(sp){const d=yield;g.rotation.y+=d*2;if(Math.random()<.4)fx.emit(g.position,1,'#ffe27a',{sp:2,g:0,size:.35})}})());yield*wait(.6);const h=hero.pos.clone();yield*tween(1.3,k=>{g.position.lerpVectors(p,V(h.x,h.y+3.9,h.z),ease(k));gl.position.copy(g.position)});hero.yaw=Math.atan2(-f[0],-f[1]);hero.sync();cut(V(h.x-f[0]*6.5,h.y+2.2,h.z-f[1]*6.5),V(h.x,h.y+2.3,h.z));Au.play('fanfare');hero.pose=1;hero.rig.play('Cheer',{ts:1});fx.emit(g.position,80,'#ffe27a',{cols:['#ffe27a','#fff','#ff9ad0','#8fd4ff'],sp:10,size:.6,life:1.4,g:-3});card('Bravo {N} ! '+(wi+1)+' / 6',WD().power[0]+' : '+WD().power[1]);
-  save.max=Math.max(save.max,wi+1);save.wi=wi+1;save.step=0;store();yield*wait(4.2);card('Monde fini en '+U.hms(wd.t),wd.first?'Premier record de ce monde.':wd.best?'Nouveau record ! Avant : '+U.hms(wd.old)+'.':'Le record est de '+U.hms(wd.old)+'.');if(wd.best)Au.play('power');yield*wait(3.4);card(null);yield*wait(.3);sp=false;hero.pose=0;fade(1);yield*wait(.9);cine(0);load(wi+1)
+  const g=new T.Mesh(gearGeo(1.4,14,.36),brass());g.castShadow=true;const p=V(b.pos.x,b.pos.y+2.4,b.pos.z);g.position.copy(p);const gl=glow(root,p,'#ffd84a',9);root.add(g);let sp=true;run((function*(){while(sp){const d=yield;g.rotation.y+=d*2;if(Math.random()<.4)fx.emit(g.position,1,'#ffe27a',{sp:2,g:0,size:.35})}})());yield*wait(.6);const h=hero.pos.clone();yield*tween(1.3,k=>{g.position.lerpVectors(p,V(h.x,h.y+3.9,h.z),ease(k));gl.position.copy(g.position)});hero.yaw=Math.atan2(-f[0],-f[1]);hero.sync();cut(V(h.x-f[0]*6.5,h.y+2.2,h.z-f[1]*6.5),V(h.x,h.y+2.3,h.z));Au.play('fanfare');hero.pose=1;hero.rig.play('Cheer',{ts:1});fx.emit(g.position,80,'#ffe27a',{cols:['#ffe27a','#fff','#ff9ad0','#8fd4ff'],sp:10,size:.6,life:1.4,g:-3});card('Bravo {N} !\n'+(wi+1)+' / 6',WD().power[0]+' : '+WD().power[1]);
+  save.max=Math.max(save.max,wi+1);save.wi=wi+1;save.step=0;store();yield*wait(4.2);card('Monde fini en '+U.hms(wd.t),wd.first?'Premier record de ce monde.':wd.best?'Nouveau record ! Avant : '+U.hms(wd.old)+'.':(wd.rk?wd.rk+'e meilleur temps ! ':'')+'Le record est de '+U.hms(wd.old)+'.');if(wd.best)Au.play('power');yield*wait(3.4);card(null);yield*wait(.3);sp=false;hero.pose=0;fade(1);yield*wait(.9);cine(0);load(wi+1)
 }
 /* ================= dialogues et cinématiques ================= */
 let skip=false;$('skip').onclick=()=>{skip=true;D.go=true};
@@ -538,8 +538,8 @@ function menu(){mb.innerHTML=`<div class="ph"><h2>Pause</h2><button class="b rp"
 /* tableau des records ; me = la partie qui vient de finir */
 let rtab=1;
 function records(me,end,skipd){vis('menu',1);const net=Cl.on&&rtab,L=net?{runs:Cl.C.runs||[],w:Cl.C.w}:U.top,same=x=>me&&(x===me||(net&&x.n===me.n&&Math.round(x.t)===Math.round(me.t))),rk=L.runs.findIndex(same);
- mb.innerHTML='<h2></h2>'+(Cl.on?'<div class="row tabs"><button class="b s" data-t="1">🌍 Tous les joueurs</button><button class="b s" data-t="0">📱 Cet appareil</button></div>':'')+'<p id="rt" style="margin:0 0 8px;font-size:18px"></p>'+(L.runs.length?'<table class="top"><tr><th></th><th>Héros</th><th>Temps</th><th>Juste du 1er coup</th></tr>'+L.runs.map((x,i)=>`<tr class="${i===rk?'me':''}"><td>${['🥇','🥈','🥉'][i]||i+1}</td><td class="nn"></td><td>${U.hms(x.t)}</td><td>${+x.a||0} / ${+x.q||0}</td></tr>`).join('')+'</table>':'')+(L.w.some(Boolean)?'<div class="wr">'+WORLDS.map((x,i)=>`<div>${x.icon} ${x.name}<b>${L.w[i]?U.hms(L.w[i].t):'...'}</b><span class="wn"></span></div>`).join('')+'</div>':'')+'<div class="row fin"></div>';
- mb.querySelectorAll('.nn').forEach((e,i)=>e.textContent=L.runs[i].n);mb.querySelectorAll('.wn').forEach((e,i)=>e.textContent=L.w[i]?L.w[i].n:'');
+ mb.innerHTML='<h2></h2>'+(Cl.on?'<div class="row tabs"><button class="b s" data-t="1">🌍 Tous les joueurs</button><button class="b s" data-t="0">📱 Cet appareil</button></div>':'')+'<p id="rt" style="margin:0 0 8px;font-size:18px"></p>'+(L.runs.length?'<h3>Partie complète</h3><table class="top"><tr><th></th><th>Héros</th><th>Temps</th><th>Juste du 1er coup</th></tr>'+L.runs.map((x,i)=>`<tr class="${i===rk?'me':''}"><td>${['🥇','🥈','🥉'][i]||i+1}</td><td class="nn"></td><td>${U.hms(x.t)}</td><td>${+x.a||0} / ${+x.q||0}</td></tr>`).join('')+'</table>':'')+(L.w.some(x=>x&&x.length)?'<h3>Les 3 meilleurs temps par monde</h3><div class="wr">'+WORLDS.map((x,i)=>`<div><b>${x.icon} ${x.name}</b>${!(L.w[i]||[]).length?'<p>Pas encore de temps</p>':[0,1,2].map(j=>{const o=(L.w[i]||[])[j];return`<p><i>${['🥇','🥈','🥉'][j]}</i><span class="wn" data-k="${i},${j}"></span><em>${o?U.hms(o.t):'...'}</em></p>`}).join('')}</div>`).join('')+'</div>':'')+'<div class="row fin"></div>';
+ mb.querySelectorAll('.nn').forEach((e,i)=>e.textContent=L.runs[i].n);mb.querySelectorAll('.wn').forEach(e=>{const[a,z]=e.dataset.k.split(','),o=(L.w[a]||[])[z];e.textContent=o?o.n:''});
  mb.firstChild.textContent=me?(rk===0?(L.runs.length>1?'Nouveau record !':'Premier temps au tableau !'):rk>0?'Tu es '+(rk+1)+'e !':'Partie finie !'):'🏆 Records';
  $('rt').textContent=me?save.name+', tu as fini en '+U.hms(me.t)+(rk>0?'. Il manque '+U.hms(me.t-L.runs[0].t)+' pour être premier.':'. Qui fera mieux ?'):skipd?'Cette partie n\'entre pas au tableau : il faut battre les six mondes à la suite, depuis une nouvelle partie.':net&&Cl.C.err?'Pas de connexion au tableau. Réessaie plus tard.':net&&!Cl.C.runs?'Chargement...':L.runs.length?'Seul le temps de jeu compte. Les pauses et les histoires sont gratuites.':'Finis les six mondes pour entrer au tableau.';
  mb.querySelectorAll('[data-t]').forEach(b=>{const k=+b.dataset.t;b.classList.toggle('off',k!==rtab);b.onclick=()=>{rtab=k;records(me,end,skipd)}});
@@ -553,7 +553,7 @@ function worlds(){vis('menu',1);menu();$('m0').textContent='◀ Retour';$('m0').
 async function pdf(){const m=$('pm'),b=$('p1');b.disabled=true;m.textContent='Préparation du PDF...';try{const dl=window.claude?.use?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),8000))]):null;const web=!/claude/.test(location.hostname);if(!dl&&!web){m.textContent='PDF indisponible ici. Ouvre la page sur claude.ai dans un navigateur.';return}if(!window.html2pdf)await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});const lv=WORLDS.map(x=>[x.name,[...new Set(x.isl.flatMap(i=>i.sk||[]).concat(x.boss.sk))]]);const blob=await window.html2pdf().set({margin:8,html2canvas:{scale:2,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:['css','legacy']}}).from(M.sheet(lv)).outputPdf('blob');if(dl)await dl.save({filename:'CM1 - La Quete des Heures.pdf',data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='CM1 - La Quete des Heures.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}m.textContent='PDF prêt.'}catch(e){m.textContent=e&&e.code==='declined'?'Téléchargement annulé.':'Le PDF n\'a pas marché. Réessaie.'}finally{b.disabled=false}}
 function begin(){if(TCH&&I.touch!==false)I.touch=true;vis('touch',I.touch);if(I.touch&&innerHeight>innerWidth)setTimeout(()=>toast('Tourne ta tablette : le jeu est plus beau en largeur !',4),2500);try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}vis('title',0);$('hud').classList.remove('off');Au.init();Au.restart();cv.focus({preventScroll:true})}
 async function toTitle(){vis('touch',0);Au.music('title');vis('title',1);$('hud').classList.add('off');await load(save.wi,{title:true});labels();fade(0)}
-function labels(){const s=save.started;$('play').textContent=s?'Continuer':'Jouer';vis('newg',s);vis('load',0);vis('tb',!shown($('splash')));if(!$('tp')){const b=document.createElement('button');b.className='b s';b.id='tp';b.textContent='Mondes';b.onclick=()=>worlds();$('tb').append(b)}vis('tp',s||save.max>0);if(!$('trec')){const b=document.createElement('button');b.className='b s';b.id='trec';b.textContent='🏆 Records';b.onclick=()=>records();$('tb').append(b)}vis('trec',Cl.on||U.top.runs.length>0||U.top.w.some(Boolean))}
+function labels(){const s=save.started;$('play').textContent=s?'Continuer':'Jouer';vis('newg',s);vis('load',0);vis('tb',!shown($('splash')));if(!$('tp')){const b=document.createElement('button');b.className='b s';b.id='tp';b.textContent='Mondes';b.onclick=()=>worlds();$('tb').append(b)}vis('tp',s||save.max>0);if(!$('trec')){const b=document.createElement('button');b.className='b s';b.id='trec';b.textContent='🏆 Records';b.onclick=()=>records();$('tb').append(b)}vis('trec',Cl.on||U.top.runs.length>0||U.top.w.some(x=>x.length))}
 let lookOn=false,lookA=0;
 function lookCam(){const W_=innerWidth,H_=innerHeight,h=hero.pos,po=H_>W_;hero.yaw=lookA+Math.sin(time*.55)*.5;cam.position.set(h.x+Math.sin(lookA)*4,h.y+1.7,h.z+Math.cos(lookA)*4);cam.lookAt(h.x,h.y+(po?1.1:1.15),h.z);cam.setViewOffset(W_,H_,po?0:W_*.2,po?H_*.24:0,W_,H_)}
 /* création du héros : prénom et apparence, aperçu en direct */

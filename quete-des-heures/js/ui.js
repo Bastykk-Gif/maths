@@ -1,4 +1,4 @@
-import * as Au from './audio.js?v=18095677';
+import * as Au from './audio.js?v=48dce47e';
 export const $=i=>document.getElementById(i);
 const show=(e,k)=>$(e).classList.toggle('hide',!k);
 export const vis=show;
@@ -9,12 +9,13 @@ export let save=fresh();export const nm=t=>t.replace(/\{N\}/g,save.name||'Tim');
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){save=Object.assign(fresh(),s);if(s.started&&s.t===undefined)save.run=0}}catch(e){}
 /* records : gardés à part, une nouvelle partie ne les efface pas */
 export let top={runs:[],w:[]};try{const s=JSON.parse(localStorage.getItem(KEY+'-top')||'null');if(s&&s.runs)top=s}catch(e){}
+top.w=Array.from({length:6},(_,k)=>[].concat(top.w&&top.w[k]||[]).filter(o=>o&&o.t>0).slice(0,3));
 export const keepTop=()=>{try{localStorage.setItem(KEY+'-top',JSON.stringify(top))}catch(e){}};
-export const clearTop=()=>{top.runs=[];top.w=[];keepTop()};
+export const clearTop=()=>{top.runs=[];top.w=[[],[],[],[],[],[]];keepTop()};
 export const hms=t=>{t=Math.round(t);const h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=t%60,p=n=>String(n).padStart(2,'0');return(h?h+' h '+p(m)+' min '+p(s)+' s':m?m+' min '+p(s)+' s':s+' s').replace(/ /g,'\u00a0')};
 const tot=()=>Object.values(save.stats).reduce((a,s)=>[a[0]+s[0],a[1]+s[1]],[0,0]);
 /* fin d'un monde : renvoie le temps et dit si c'est un record */
-export function worldDone(k){const t=save.tw0=save.tw;if(!save.bt.includes(k))save.bt.push(k);save.tw=0;const o=top.w[k],best=t>5&&(!o||t<o.t);if(best){top.w[k]={n:save.name||'Tim',t};keepTop()}store();return{t,best,first:!o,old:o&&o.t}}
+export function worldDone(k){const t=save.tw0=save.tw;if(!save.bt.includes(k))save.bt.push(k);save.tw=0;const L=top.w[k],o=L[0],me={n:save.name||'Tim',t};let rk=0;if(t>5){L.push(me);L.sort((a,b)=>a.t-b.t);rk=L.indexOf(me)+1;L.length=Math.min(L.length,3);if(rk>3)rk=0;keepTop()}store();return{t,rk,best:rk===1,first:!o,old:o&&o.t}}
 /* fin du jeu : la partie entre au tableau si les six mondes ont été battus d'affilée */
 export function runDone(){if(save.run!==1||save.bt.length<6)return save.run=2,store(),null;const[a,n]=tot(),z=save.s0||[0,0],r={n:save.name||'Tim',t:save.t,a:Math.max(0,a-z[0]),q:Math.max(0,n-z[1]),d:Date.now()};top.runs.push(r);top.runs.sort((x,y)=>x.t-y.t);top.runs.length=Math.min(top.runs.length,10);save.run=2;store();keepTop();return r}
 let tk=0;export function tick(d,k){if(save.run===1){save.t+=d;save.ts[k]+=d}save.tw+=d;tk+=d;if(tk>4){tk=0;store()}const e=$('tm');if(top.runs.length&&save.run===1){const b=top.runs[0].t,s=hms(save.t)+'  /  '+hms(b);if(e.dataset.s!==s){e.dataset.s=s;e.textContent='⏱ '+s;e.className=save.t<b?'':'late'}}else if(e.textContent){e.textContent='';e.dataset.s=''}}
@@ -44,7 +45,7 @@ export const Q={cur:null,onNew:null,pay:null,used:false,
 const blur=e=>{e.currentTarget.blur();$('c').focus({preventScroll:true})};
 $('qs').onclick=e=>{Q.cur&&speak(Q.cur.t);blur(e)};$('qa').onclick=e=>{Q.indice();blur(e)};$('qn').onclick=e=>{if(Q.onNew&&(!Q.swap||Q.swap()))Q.onNew();blur(e)};
 export function boss(name,k){show('boss',name!==null);if(name)$('bn').textContent=name;if(k!==undefined)document.querySelector('#bar i').style.width=k*100+'%'}
-export function card(t,s){if(t===null)return $('card').classList.remove('on');$('ct').textContent=nm(t);$('cs').textContent=nm(s||'');$('card').classList.add('on')}
+export function card(t,s){if(t===null)return $('card').classList.remove('on');const nb=x=>nm(x).replace(/ ([!?:;/])/g,'\u00a0$1').replace(/\/ /g,'/\u00a0'),c=$('ct');c.style.fontSize='';c.textContent=nb(t);$('cs').textContent=nb(s||'');$('cs').style.display=s?'':'none';$('card').classList.add('on');const m=innerWidth-28;if(c.scrollWidth>m)c.style.fontSize=Math.floor(parseFloat(getComputedStyle(c).fontSize)*m/c.scrollWidth*.97)+'px'}
 export const fade=k=>$('fade').style.opacity=k;
 export const cine=k=>{$('cine').classList.toggle('on',!!k);document.body.classList.toggle('cin',!!k);$('hud').classList.toggle('off',!!k)};
 /* dialogues */

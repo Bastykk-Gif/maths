@@ -1,10 +1,10 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone as skClone} from 'three/addons/utils/SkeletonUtils.js';
-import * as F from './flora.js?v=18095677';
-import * as At from './atmos.js?v=18095677';
-import {PIECES,MATS,plan,batir} from './lieux.js?v=18095677';
-import {loadPeople} from './people.js?v=18095677';
+import * as F from './flora.js?v=48dce47e';
+import * as At from './atmos.js?v=48dce47e';
+import {PIECES,MATS,plan,batir} from './lieux.js?v=48dce47e';
+import {loadPeople} from './people.js?v=48dce47e';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

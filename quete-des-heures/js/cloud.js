@@ -6,7 +6,7 @@ const wait=(p,ms=9000)=>Promise.race([p,new Promise((_,k)=>setTimeout(()=>k(new 
 export const on=!!CFG;
 export const C={runs:null,w:[],err:false};
 async function best(tab,n){const r=await wait(fetch(`${B}/quete/${tab}:runQuery`,{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'t'},direction:'ASCENDING'}],limit:n}})}));if(!r.ok)throw new Error(r.status);return(await r.json()).filter(x=>x.document).map(x=>{const f=x.document.fields;return{n:String(val(f.n)||'?').slice(0,12),t:val(f.t),a:val(f.a),q:val(f.q)}})}
-export async function pull(){if(!on)return;try{const[r,...w]=await Promise.all([best('partie',10),...[0,1,2,3,4,5].map(k=>best('m'+k,1))]);C.runs=r;C.w=w.map(x=>x[0]);C.err=false}catch(e){C.err=true}}
+export async function pull(){if(!on)return;try{const[r,...w]=await Promise.all([best('partie',10),...[0,1,2,3,4,5].map(k=>best('m'+k,3))]);C.runs=r;C.w=w;C.err=false}catch(e){C.err=true}}
 /* envoi ; en cas de coupure, le score attend et repart la fois suivante */
 const KEY='quete-attente';let Q=[];try{Q=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(Q.slice(-20)))}catch(e){}};
